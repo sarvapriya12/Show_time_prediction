@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mp307-api
+  labels:
+    app: mp307-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mp307-api
+  template:
+    metadata:
+      labels:
+        app: mp307-api
+    spec:
+      containers:
+        - name: mp307-api
+          image: mp307-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20     # waits longer than readiness
+            periodSeconds: 10

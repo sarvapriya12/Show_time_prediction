@@ -1,0 +1,55 @@
+# MP307 findings --- written by `python -m showtime.monitor` from real runs.
+# Every value below comes from code in src/showtime on our own data files.
+group_id: G115
+problem_id: MP307
+data_issues:
+  leaking_column:
+    present: true
+    column: tickets_scanned_pct
+  unit_mixup:
+    present: true
+    column: distance_to_metro_km
+    group_value: Mall
+    factor: 1000
+  sentinel_value:
+    present: true
+    column: star_rating
+    value: 9999
+    count: 61
+  duplicate_rows:
+    present: true
+    count: 50
+  stuck_sensor:
+    present: true
+    column: show_hour
+    start_date: '2026-04-21'
+    end_date: '2026-05-07'
+  target_typos:
+    present: false
+    count: null
+  spelling_variants:
+    present: false
+    column: null
+    true_levels: null
+tracking:
+  experiment_name: mp307-cinema-occupancy
+  best_run_id: 9a39a5fcd1634230a73eaf6709067685
+  registered_model_name: mp307-occupancy-model
+  champion_version: 2
+monitoring:
+  psi:
+    ticket_price_rs: 3.6173
+    days_since_release: 0.0197
+    star_rating: 0.0349
+    show_hour: 0.0295
+    screen_seats: 0.0625
+    distance_to_metro_km: 0.0407
+  most_drifted_feature: ticket_price_rs
+  mae_by_group:
+    City Centre: 10.8842
+    Highway: 5.2143
+    Mall: 4.5128
+  worst_served_group: City Centre
+  mae_v1_on_check: 7.7683
+  mae_v2_on_check: 6.833
+  decision: promote

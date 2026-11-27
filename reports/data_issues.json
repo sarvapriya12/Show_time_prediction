@@ -1,0 +1,42 @@
+{
+  "leaking_column": {
+    "present": true,
+    "column": "tickets_scanned_pct",
+    "corr_with_target": 0.9984
+  },
+  "unit_mixup": {
+    "present": true,
+    "column": "distance_to_metro_km",
+    "group_value": "Mall",
+    "factor": 1000,
+    "observed_median_ratio": 923.99
+  },
+  "sentinel_value": {
+    "present": true,
+    "column": "star_rating",
+    "value": 9999,
+    "count": 61
+  },
+  "duplicate_rows": {
+    "present": true,
+    "count": 50
+  },
+  "stuck_sensor": {
+    "present": true,
+    "column": "show_hour",
+    "rows": 79,
+    "value": 20.0,
+    "start_date": "2026-04-21",
+    "end_date": "2026-05-07"
+  },
+  "target_typos": {
+    "present": false,
+    "count": null,
+    "largest_gap_between_sorted_targets": 2.4
+  },
+  "spelling_variants": {
+    "present": false,
+    "column": null,
+    "true_levels": null
+  }
+}

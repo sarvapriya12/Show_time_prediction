@@ -1,0 +1,25 @@
+{
+  "psi": {
+    "ticket_price_rs": 3.6173,
+    "days_since_release": 0.0197,
+    "star_rating": 0.0349,
+    "show_hour": 0.0295,
+    "screen_seats": 0.0625,
+    "distance_to_metro_km": 0.0407
+  },
+  "most_drifted_feature": "ticket_price_rs",
+  "mae_by_group": {
+    "City Centre": 10.8842,
+    "Highway": 5.2143,
+    "Mall": 4.5128
+  },
+  "worst_served_group": "City Centre",
+  "mae_v1_on_check": 7.7683,
+  "mae_v2_on_check": 6.833,
+  "decision": "promote",
+  "n_later_fit": 210,
+  "n_check": 90,
+  "v2_run_id": "80c4c3e07af94bf8be909fde050277a2",
+  "v2_version": "2",
+  "mae_v1_on_all_later": 7.9657
+}
