@@ -88,3 +88,101 @@ eda:
   split_a: {train_end: "2018-08-31", later_end: "2018-09-30"}
   split_b: {train_end: "2018-07-31", later_end: "2018-08-31"}
   split_c_quantiles: [0.70, 0.85]
+
+# ---------------------------------------------------------------------------
+# Data contract for the real-data rebuild (P3-P10). Transcribed from
+# notes/contract.md; verified against reports/eda/profile.json.
+# Do not change these values without updating the contract.
+contract:
+  # Forecast horizon: for a row dated D, features may use only rows dated <= D - horizon_days.
+  horizon_days: 7
+  # Label embargo used in CV and in the v2 embargo check (days).
+  embargo_days: 7
+
+  # Cleaning, applied in this order (contract section "Cleaning"):
+  cleaning:
+    drop_exact_duplicates: true          # 106 extra rows, keep first
+    drop_missing_target: true            # 125 rows, occu_perc missing (capacity missing too)
+    sentinel_capacity: -2                # capacity sentinel
+    drop_zero_target_with_sentinel_capacity: true   # occu_perc == 0 AND capacity == -2: 54 rows
+    target_clip: [0, 100]                # clip occu_perc; 164 rows above 100 (max 147.5)
+    drop_columns: [month, quarter, day]  # derivable from date
+
+  # Never a model input. ticket_price and capacity may appear only inside
+  # lagged per-cinema aggregates built from rows dated <= D - horizon_days.
+  leak_list:
+    - tickets_sold    # numerator of the target; post-event
+    - tickets_out     # returned tickets; post-event
+    - ticket_use      # = tickets_sold - tickets_out; post-event
+    - total_sales     # = tickets_sold x ticket_price; post-event
+    - capacity        # = tickets_sold*100/occu_perc (derived from target)
+    - ticket_price    # = total_sales/tickets_sold (post-event)
+    - month           # derivable from date
+    - quarter         # derivable from date
+    - day             # day of month, derivable from date
+    - film_code       # raw id, not a model input (history keys only)
+    - cinema_code     # raw id, not a model input (history keys only)
+
+  # Target: clipped occu_perc. Metric: MAE.
+  target: occu_perc
+
+  # Split A (by date). Train labels supply v1; later supplies v2; holdout is used once.
+  split:
+    train_end: "2018-08-31"      # train: date <= this
+    later_start: "2018-09-01"
+    later_end: "2018-09-30"
+    holdout_start: "2018-10-01"
+    holdout_end: "2018-11-04"
+  # Share of `later` rows (by date) that go into v2 training; the rest is the v2 eval window.
+  later_train_fraction: 0.7
+
+  # Promotion rule: MAE(v2) <= (1 - min_improvement) x MAE(v1) AND the lower bound of the
+  # date-block bootstrap CI of the gain > 0.
+  promotion:
+    min_improvement: 0.10
+    require_ci_lower_bound_above_zero: true
+    bootstrap: date_block        # resample whole dates (rows on one date are correlated)
+    n_boot: 2000
+    ci: 0.95
+
+  # PSI: number of bins, train quantile edges.
+  psi_bins: 10
+
+  # Group column: tertile band of the per-cinema seats_per_show estimate
+  # (edges fixed on train; `unknown` for unseen cinemas).
+  group_column: cinema_size_band
+
+  # hist_segment values: cold_film (no film rows <= c), warm_film_cold_pair, warm_pair.
+  hist_segments: [cold_film, warm_film_cold_pair, warm_pair]
+
+  # record_id = f"{film_code}_{cinema_code}_{date:%Y-%m-%d}"
+  record_id_format: "{film_code}_{cinema_code}_{date}"
+
+  # API request validation (extra="forbid"; out-of-range -> 422).
+  api:
+    cinema_code: {gt: 0, le: 10000}
+    film_code: {gt: 0, le: 10000, nullable: true}   # None = cold-start film
+    planned_shows: {ge: 1, le: 60}                  # show_time
+    date_min: "2018-03-01"
+    date_max_days_after_snapshot: 28                # date_max = snapshot_asof + 28 days
+
+  # Models: each also run with and without planned_shows.
+  models:
+    list: [lightgbm_l1, hist_gradient_boosting_absolute_error, ridge]
+  optuna_trials: 40
+
+  # Expanding-window CV on train (validate on June, July, August), with the label embargo.
+  cv:
+    folds:
+      - {valid: "2018-06"}
+      - {valid: "2018-07"}
+      - {valid: "2018-08"}
+    embargo_days: 7
+
+  # Holdout gate (used once). baseline_mae is baseline E (pair_last -> cin_day_last -> cinema median).
+  gate:
+    baseline_mae: 8.944
+    required_improvement: 0.05      # required_mae = baseline_mae x (1 - 0.05), i.e. 8.50
+    required_mae: 8.50
+    stretch_mae: 8.05               # 10% below baseline E
+    shuffled_target_min_ratio: 0.95 # shuffled-target MAE must be >= 0.95 x global-median MAE
