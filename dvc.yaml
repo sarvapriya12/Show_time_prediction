@@ -21,3 +21,18 @@ stages:
     metrics:
       - reports/cleaning_report.json:
           cache: false
+  features:
+    cmd: python -m showtime.make_features
+    deps:
+      - data/processed/cinema_clean.parquet
+      - src/showtime/features.py
+      - src/showtime/splits.py
+      - src/showtime/groups.py
+      - src/showtime/make_features.py
+    params:
+      - contract
+    outs:
+      - data/processed/features.parquet
+    metrics:
+      - reports/features_report.json:
+          cache: false

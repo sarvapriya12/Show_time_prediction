@@ -1,0 +1,101 @@
+{
+  "rows": 142241,
+  "rows_per_split": {
+    "train": 105456,
+    "later": 14660,
+    "holdout": 22125
+  },
+  "runtime_seconds": 0.6,
+  "horizon_days": 7,
+  "size_band_edges_train": [
+    147.0,
+    269.0
+  ],
+  "size_band_counts_train_rows": {
+    "small": 50241,
+    "medium": 32555,
+    "large": 22541,
+    "unknown": 119
+  },
+  "nan_rate_per_feature": {
+    "train": {
+      "dow": 0.0,
+      "planned_shows": 0.0,
+      "film_age_days": 0.0748,
+      "film_is_new": 0.0,
+      "film_breadth_7d": 0.0,
+      "film_occ_7d": 0.0754,
+      "film_trend": 0.1912,
+      "pair_last": 0.1991,
+      "pair_last_age": 0.1991,
+      "pair_mean_7d": 0.2047,
+      "pair_ndays_7d": 0.0,
+      "cin_day_last": 0.0327,
+      "cin_occ_28d": 0.033,
+      "cin_dow_56d": 0.0375,
+      "cin_seats_per_show": 0.0622,
+      "cin_price_med_28d": 0.033,
+      "cin_nfilms_7d": 0.0
+    },
+    "later": {
+      "dow": 0.0,
+      "planned_shows": 0.0,
+      "film_age_days": 0.1138,
+      "film_is_new": 0.0,
+      "film_breadth_7d": 0.0,
+      "film_occ_7d": 0.1191,
+      "film_trend": 0.1645,
+      "pair_last": 0.2441,
+      "pair_last_age": 0.2441,
+      "pair_mean_7d": 0.2947,
+      "pair_ndays_7d": 0.0,
+      "cin_day_last": 0.0021,
+      "cin_occ_28d": 0.0023,
+      "cin_dow_56d": 0.0044,
+      "cin_seats_per_show": 0.0061,
+      "cin_price_med_28d": 0.0023,
+      "cin_nfilms_7d": 0.0
+    },
+    "holdout": {
+      "dow": 0.0,
+      "planned_shows": 0.0,
+      "film_age_days": 0.0963,
+      "film_is_new": 0.0,
+      "film_breadth_7d": 0.0,
+      "film_occ_7d": 0.0966,
+      "film_trend": 0.3229,
+      "pair_last": 0.2328,
+      "pair_last_age": 0.2328,
+      "pair_mean_7d": 0.2456,
+      "pair_ndays_7d": 0.0,
+      "cin_day_last": 0.0014,
+      "cin_occ_28d": 0.0022,
+      "cin_dow_56d": 0.0023,
+      "cin_seats_per_show": 0.0033,
+      "cin_price_med_28d": 0.0022,
+      "cin_nfilms_7d": 0.0
+    }
+  },
+  "hist_segment_share": {
+    "train": {
+      "cold_film": 0.0748,
+      "warm_film_cold_pair": 0.1243,
+      "warm_pair": 0.8009
+    },
+    "later": {
+      "cold_film": 0.1138,
+      "warm_film_cold_pair": 0.1303,
+      "warm_pair": 0.7559
+    },
+    "holdout": {
+      "cold_film": 0.0963,
+      "warm_film_cold_pair": 0.1365,
+      "warm_pair": 0.7672
+    }
+  },
+  "film_unseen_in_train_share": {
+    "train": 0.0,
+    "later": 0.134,
+    "holdout": 0.817
+  }
+}
