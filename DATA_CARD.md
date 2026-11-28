@@ -77,13 +77,13 @@ Other findings (kept, no rule needed):
 
 Split A (by date), from `profile.json` `splits.A` and `contract.md`:
 
-| Split | Dates | Rows (profile, after dedup and missing-target removal) | Contract approx. |
+| Split | Dates | Rows after full cleaning | Rows before step 3 (profile) |
 |---|---|---|---|
-| train | date <= 2018-08-31 | 105,459 | about 105,456 |
-| later | 2018-09-01 .. 2018-09-30 | 14,664 | about 14,660 |
-| holdout | 2018-10-01 .. 2018-11-04 | 22,172 | about 22,125 |
+| train | date <= 2018-08-31 | 105,456 | 105,459 |
+| later | 2018-09-01 .. 2018-09-30 | 14,660 | 14,664 |
+| holdout | 2018-10-01 .. 2018-11-04 | 22,125 | 22,172 |
 
-The profile counts sum to 142,295, i.e. they are **before** the 54 sentinel rows are removed. Exact per-split counts after step 3 are not in the sources (see section 9).
+The cleaned counts (measured by running the cleaning steps on the parquet) sum to 142,241. The profile counts sum to 142,295 because they are taken before the 54 sentinel rows are removed. The 142,295 figure is right: 142,524 minus 106 duplicates minus the missing-target rows, where 2 of the 125 missing-target rows are also duplicate copies.
 
 Rules:
 - **Feature history** = all cleaned rows dated <= c, where c = D - 7 days (horizon 7), whatever split they belong to. This is what production would have seen. The split decides only which rows supply **labels**.
