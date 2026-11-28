@@ -195,3 +195,15 @@ train:
   ridge: {alphas: [1.0, 10.0, 100.0]}
   permutation: {n_repeats: 3, max_rows: 20000}     # importance on the last CV validation fold
   reports: {evaluation: reports/evaluation.json, model_selection: reports/model_selection.json}
+
+# ---------------------------------------------------------------------------
+# V3 features (src/showtime/features_v3.py). T_HIT and GLOBAL_PRIOR were computed ONCE from the TRAIN split only
+# (cleaned occu_perc with date <= contract.split.train_end, 105,456 rows of data/processed/cinema_clean.parquet):
+# T_HIT = 85th percentile (numpy linear interpolation), GLOBAL_PRIOR = mean. No later / holdout row was used.
+v3:
+  T_HIT: 46.79                 # busy-show threshold (train p85 of occu_perc)
+  GLOBAL_PRIOR: 21.165025128963734   # train mean occu_perc: last-resort level of the hierarchical prior
+  K_FILM: 20                   # shrinkage strength film -> cinema level (pseudo-rows)
+  K_PAIR: 3                    # shrinkage strength pair -> film level (pseudo-rows)
+  NEWFILM_DAYS: 7              # a film is "new at a cinema" for its first 7 days there (offsets 0..6)
+  HISTORY_GUARD: 30            # first appearance at the cinema must be >= 30 days after the cinema's earliest history date

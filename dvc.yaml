@@ -30,6 +30,23 @@ stages:
     metrics:
       - reports/features_report.json:
           cache: false
+  features_v3:
+    cmd: python -m showtime.make_features_v3
+    deps:
+      - data/processed/cinema_clean.parquet
+      - data/processed/features.parquet
+      - src/showtime/features.py
+      - src/showtime/features_v3.py
+      - src/showtime/splits.py
+      - src/showtime/make_features_v3.py
+    params:
+      - contract
+      - v3
+    outs:
+      - data/processed/features_v3.parquet
+    metrics:
+      - reports/features_v3_report.json:
+          cache: false
   train:
     cmd: python -m showtime.train --reset
     deps:
