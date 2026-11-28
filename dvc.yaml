@@ -1,0 +1,9 @@
+stages:
+  ingest:
+    cmd: python -m showtime.ingest
+    deps:
+      - src/showtime/ingest.py
+    params:
+      - ingest
+    outs:
+      - data/raw/cinema_tickets.parquet

@@ -1,0 +1,5 @@
+outs:
+- md5: a3af02f2d606a695ba0773f5f9e487f8
+  size: 2414377
+  hash: md5
+  path: cinema_tickets.parquet

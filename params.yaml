@@ -66,3 +66,14 @@ monitoring:
   psi_bins: 10
   later_train_fraction: 0.7       # first 70% of later.csv (by date) go into v2
   promote_min_improvement: 0.10  # promote v2 only if MAE is >= 10% lower than v1
+
+ingest:
+  # OpenML dataset 43388 "Cinema-Tickets" (real cinema sales, 2018, CC BY-NC-SA 4.0)
+  arff_url: https://openml.org/data/v1/download/22102213/Cinema-Tickets.arff
+  parquet_url: https://data.openml.org/datasets/0004/43388/dataset_43388.pq
+  md5: ebe90e23ae5f34ad9322974c61a7d3e1   # OpenML dataset md5_checksum
+  expected_rows: 142524
+  download_dir: data/raw/_download
+  arff_file: data/raw/_download/Cinema-Tickets.arff
+  parquet_file: data/raw/_download/dataset_43388.pq
+  canonical: data/raw/cinema_tickets.parquet
