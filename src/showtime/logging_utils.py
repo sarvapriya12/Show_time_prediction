@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 
 # attributes every LogRecord has; anything else was passed via `extra=`
-_STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {"message", "asctime", "taskName"}
+_STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {"message", "asctime", "taskName", "color_message"}
 
 
 class JsonFormatter(logging.Formatter):
@@ -39,7 +39,7 @@ class StdoutHandler(logging.StreamHandler):
         pass
 
 
-def get_json_logger(name: str = "mp307-api", level: int = logging.INFO) -> logging.Logger:
+def get_json_logger(name: str = "showtime-api", level: int = logging.INFO) -> logging.Logger:
     """A logger with a single stdout handler that prints JSON lines."""
     logger = logging.getLogger(name)
     if not any(isinstance(h.formatter, JsonFormatter) for h in logger.handlers):
@@ -49,3 +49,19 @@ def get_json_logger(name: str = "mp307-api", level: int = logging.INFO) -> loggi
     logger.setLevel(level)
     logger.propagate = False
     return logger
+
+
+# dictConfig for uvicorn (`--log-config app/log_config.json`): server, error and access logs become JSON lines on stdout.
+# app/log_config.json is this dict written as JSON (tests/test_api.py checks they stay equal).
+_UVICORN_LOGGER = {"handlers": ["stdout_json"], "level": "INFO", "propagate": False}
+LOG_CONFIG = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"json": {"()": "showtime.logging_utils.JsonFormatter"}},
+    "handlers": {"stdout_json": {"class": "showtime.logging_utils.StdoutHandler", "formatter": "json"}},
+    "loggers": {
+        "uvicorn": dict(_UVICORN_LOGGER),
+        "uvicorn.error": dict(_UVICORN_LOGGER),
+        "uvicorn.access": dict(_UVICORN_LOGGER),
+    },
+}

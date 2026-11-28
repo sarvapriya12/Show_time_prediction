@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "json": {
+      "()": "showtime.logging_utils.JsonFormatter"
+    }
+  },
+  "handlers": {
+    "stdout_json": {
+      "class": "showtime.logging_utils.StdoutHandler",
+      "formatter": "json"
+    }
+  },
+  "loggers": {
+    "uvicorn": {
+      "handlers": [
+        "stdout_json"
+      ],
+      "level": "INFO",
+      "propagate": false
+    },
+    "uvicorn.error": {
+      "handlers": [
+        "stdout_json"
+      ],
+      "level": "INFO",
+      "propagate": false
+    },
+    "uvicorn.access": {
+      "handlers": [
+        "stdout_json"
+      ],
+      "level": "INFO",
+      "propagate": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "snapshot_asof": "2018-11-04",
+  "n_rows": 142241,
+  "columns": [
+    "film_code",
+    "cinema_code",
+    "date",
+    "occu_perc",
+    "show_time",
+    "capacity",
+    "ticket_price"
+  ],
+  "sha256_of_parquet": "7e7ed1b090fe5f50986adcb4e01bf85dc990af7ef6a5c10ebda86262f9aa8b9d"
+}

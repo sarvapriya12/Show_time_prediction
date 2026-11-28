@@ -1,53 +1,57 @@
-"""Shared fixtures. Tests build tiny data themselves: the CSVs are not in git."""
+"""Shared fixtures for the API tests. Everything is built in tmp_path from synthetic data: no real parquet."""
 import joblib
-import numpy as np
 import pandas as pd
 import pytest
 
-from showtime import modeling
+from showtime.config import load_params
+from showtime.estimators import make_hist_gb
+from showtime.features import FEATURE_COLUMNS, build_features
+from showtime.snapshot import export_snapshot
+from tests.test_features import make_history     # random cleaned-like history with gaps, NaNs and duplicate keys
 
-COLS = {
-    "id": "record_id", "date": "date", "target": "occupancy_pct", "group": "location",
-    "numeric": ["ticket_price_rs", "days_since_release", "star_rating", "show_hour",
-                "screen_seats", "distance_to_metro_km"],
-    "categorical": ["language", "location"],
-}
-CHECKS = {
-    "sentinel_candidates": [-1, -999, 999, 9999, -9999, 99999], "sentinel_min_count": 3,
-    "unit_factors": [10, 12, 60, 100, 1000], "unit_ratio_threshold": 5.0,
-    "stuck_min_run": 8, "leak_corr_threshold": 0.95, "target_max_pct": 100.0,
-}
+PARAMS = load_params()
+DAY = pd.Timedelta(days=1)
 
 
-def make_frame(n=120, seed=0) -> pd.DataFrame:
-    """A small clean frame shaped like train.csv (no leak column)."""
-    rng = np.random.default_rng(seed)
-    df = pd.DataFrame({
-        "record_id": [f"R{i:05d}" for i in range(n)],
-        "date": pd.date_range("2026-01-01", periods=n, freq="D").strftime("%Y-%m-%d"),
-        "ticket_price_rs": rng.integers(100, 500, n),
-        "days_since_release": rng.integers(0, 40, n),
-        "star_rating": rng.uniform(1, 5, n).round(1),
-        "show_hour": rng.integers(9, 23, n),
-        "screen_seats": rng.integers(80, 400, n),
-        "distance_to_metro_km": rng.uniform(0.1, 5, n).round(2),
-        "language": rng.choice(["hindi", "regional", "english"], n),
-        "location": rng.choice(["City Centre", "Mall", "Highway"], n),
-    })
-    df["occupancy_pct"] = (95 - 0.1 * df["ticket_price_rs"] + rng.normal(0, 2, n)).clip(5, 99).round(1)
-    return df
+@pytest.fixture(scope="session")
+def params():
+    return PARAMS
 
 
-@pytest.fixture
-def frame():
-    return make_frame()
+@pytest.fixture(scope="session")
+def history() -> pd.DataFrame:
+    """Synthetic cleaned history 2018-05-01 .. 2018-07-14 (6 films x 8 cinemas)."""
+    return make_history(seed=3)
 
 
-@pytest.fixture
-def tiny_model_path(tmp_path, frame):
-    """A real fitted pipeline saved to a temp file for the API tests."""
-    pipe = modeling.build_pipeline("ridge", {"alpha": 1.0}, COLS, 0)
-    pipe.fit(frame[modeling.feature_columns(COLS)], frame[COLS["target"]])
-    path = tmp_path / "model.joblib"
-    joblib.dump(pipe, path)
+@pytest.fixture(scope="session")
+def snapshot_dir(tmp_path_factory, history):
+    path = tmp_path_factory.mktemp("snapshot")
+    export_snapshot(history, PARAMS, path)
     return path
+
+
+@pytest.fixture(scope="session")
+def fitted_model(history):
+    """A tiny HistGB fitted through the real estimators module on features of the synthetic history."""
+    rows = history.dropna(subset=["occu_perc"])
+    rows = rows[rows["date"] >= rows["date"].min() + 20 * DAY].sample(400, random_state=0)
+    queries = pd.DataFrame({"film_code": rows["film_code"], "cinema_code": rows["cinema_code"],
+                            "date": rows["date"], "planned_shows": rows["show_time"]})
+    X = build_features(history, queries, PARAMS)[FEATURE_COLUMNS]
+    model = make_hist_gb({"max_iter": 20, "min_samples_leaf": 5}, seed=0)
+    return model.fit(X, rows["occu_perc"].clip(0, 100).to_numpy())
+
+
+@pytest.fixture
+def model_path(tmp_path, fitted_model):
+    path = tmp_path / "tiny_model.joblib"
+    joblib.dump(fitted_model, path)
+    return path
+
+
+@pytest.fixture
+def api_env(monkeypatch, model_path, snapshot_dir):
+    monkeypatch.setenv("MODEL_PATH", str(model_path))
+    monkeypatch.setenv("SNAPSHOT_DIR", str(snapshot_dir))
+    return model_path, snapshot_dir
