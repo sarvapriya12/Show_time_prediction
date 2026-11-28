@@ -1,29 +1,31 @@
 # MP307 findings --- written by `python -m showtime.monitor` from real runs.
+# Data: the real OpenML Cinema-Tickets dataset (OpenML 43388, daily film x cinema x date rows), used with faculty approval.
+# Group column: cinema_size_band (small / medium / large / unknown), a tertile of the per-cinema seats_per_show estimate.
 # Every value below comes from code in src/showtime on our own data files.
 group_id: G115
 problem_id: MP307
 data_issues:
   leaking_column:
     present: true
-    column: tickets_scanned_pct
+    column: capacity
   unit_mixup:
-    present: true
-    column: distance_to_metro_km
-    group_value: Mall
-    factor: 1000
+    present: false
+    column: null
+    group_value: null
+    factor: null
   sentinel_value:
     present: true
-    column: star_rating
-    value: 9999
-    count: 61
+    column: capacity
+    value: -2
+    count: 54
   duplicate_rows:
     present: true
-    count: 50
+    count: 106
   stuck_sensor:
     present: true
-    column: show_hour
-    start_date: '2026-04-21'
-    end_date: '2026-05-07'
+    column: occu_perc
+    start_date: '2018-09-29'
+    end_date: '2018-10-13'
   target_typos:
     present: false
     count: null
@@ -33,23 +35,35 @@ data_issues:
     true_levels: null
 tracking:
   experiment_name: mp307-cinema-occupancy
-  best_run_id: 9a39a5fcd1634230a73eaf6709067685
+  best_run_id: d400bd0d4a41493cace3a6fe3aa00b15
   registered_model_name: mp307-occupancy-model
-  champion_version: 2
+  champion_version: 1
 monitoring:
   psi:
-    ticket_price_rs: 3.6173
-    days_since_release: 0.0197
-    star_rating: 0.0349
-    show_hour: 0.0295
-    screen_seats: 0.0625
-    distance_to_metro_km: 0.0407
-  most_drifted_feature: ticket_price_rs
+    dow: 0.0275
+    planned_shows: 0.0057
+    film_age_days: 0.2393
+    film_breadth_7d: 1.4075
+    film_occ_7d: 1.333
+    film_trend: 0.4763
+    pair_last: 0.2323
+    pair_last_age: 0.0
+    pair_mean_7d: 0.2303
+    pair_ndays_7d: 0.0382
+    cin_day_last: 0.2896
+    cin_occ_28d: 0.1095
+    cin_dow_56d: 0.0672
+    cin_seats_per_show: 0.0259
+    cin_price_med_28d: 0.1241
+    cin_nfilms_7d: 0.0502
+    occu_perc: 0.2693
+  most_drifted_feature: film_breadth_7d
   mae_by_group:
-    City Centre: 10.8842
-    Highway: 5.2143
-    Mall: 4.5128
-  worst_served_group: City Centre
-  mae_v1_on_check: 7.7683
-  mae_v2_on_check: 6.833
-  decision: promote
+    small: 9.8755
+    medium: 6.688
+    large: 3.643
+    unknown: 4.7281
+  worst_served_group: small
+  mae_v1_on_check: 7.7457
+  mae_v2_on_check: 7.3844
+  decision: keep

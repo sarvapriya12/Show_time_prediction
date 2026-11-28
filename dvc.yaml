@@ -52,7 +52,39 @@ stages:
       - train
       - contract
     outs:
-      - models/model.joblib
+      - models/model.joblib:
+          cache: false          # git-tracked (the API image ships it): git owns it, DVC only runs the stage
     metrics:
       - reports/evaluation.json:
           cache: false
+  monitor:
+    cmd: python -m showtime.monitor
+    deps:
+      - data/processed/features.parquet
+      - data/raw/cinema_tickets.parquet
+      - reports/evaluation.json          # train must finish first (v1 is registered in mlflow.db)
+      - reports/model_selection.json
+      - reports/data_issues.json
+      - src/showtime/monitor.py
+      - src/showtime/monitoring.py
+      - src/showtime/report.py
+      - src/showtime/evaluate.py
+      - src/showtime/estimators.py
+      - src/showtime/features.py
+      - src/showtime/splits.py
+      - src/showtime/tune.py
+      - src/showtime/tracking.py
+    params:
+      - contract
+      - train
+      - paths
+    outs:
+      - predictions/holdout_predictions.csv:
+          cache: false          # git-tracked deliverable
+      - reports/findings.yaml:
+          cache: false
+    metrics:
+      - reports/monitoring.json:
+          cache: false
+    # side effects (not declared): registers v2 and moves the champion alias in mlflow.db, rewrites models/model.joblib
+    # (owned by the train stage) with the champion estimator

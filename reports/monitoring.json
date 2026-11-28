@@ -1,25 +1,337 @@
 {
   "psi": {
-    "ticket_price_rs": 3.6173,
-    "days_since_release": 0.0197,
-    "star_rating": 0.0349,
-    "show_hour": 0.0295,
-    "screen_seats": 0.0625,
-    "distance_to_metro_km": 0.0407
+    "dow": 0.027509948351493913,
+    "planned_shows": 0.005679943171028479,
+    "film_age_days": 0.23932980631766057,
+    "film_breadth_7d": 1.4074883259265498,
+    "film_occ_7d": 1.3329680680078413,
+    "film_trend": 0.4763015503736377,
+    "pair_last": 0.23230612923610924,
+    "pair_last_age": 0.0,
+    "pair_mean_7d": 0.23032872448627234,
+    "pair_ndays_7d": 0.03822081820794839,
+    "cin_day_last": 0.2896122362575003,
+    "cin_occ_28d": 0.10946297473110228,
+    "cin_dow_56d": 0.06717071444356901,
+    "cin_seats_per_show": 0.02585239317251431,
+    "cin_price_med_28d": 0.12409408030062002,
+    "cin_nfilms_7d": 0.050196933854672554,
+    "occu_perc": 0.2692673464979013
   },
-  "most_drifted_feature": "ticket_price_rs",
+  "psi_bins": 10,
+  "psi_rule_of_thumb": "PSI < 0.1 stable, 0.1-0.25 moderate shift, > 0.25 major shift",
+  "psi_skipped_flag_columns": [
+    "film_is_new"
+  ],
+  "most_drifted_feature": "film_breadth_7d",
+  "missing_rate": {
+    "dow": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    },
+    "planned_shows": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    },
+    "film_age_days": {
+      "train": 0.07478948566226673,
+      "later": 0.11384720327421555,
+      "change": 0.03905771761194882
+    },
+    "film_is_new": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    },
+    "film_breadth_7d": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    },
+    "film_occ_7d": {
+      "train": 0.0754343043544227,
+      "later": 0.11909959072305594,
+      "change": 0.043665286368633247
+    },
+    "film_trend": {
+      "train": 0.191198224852071,
+      "later": 0.1645293315143247,
+      "change": -0.026668893337746302
+    },
+    "pair_last": {
+      "train": 0.19906880594750417,
+      "later": 0.2441336971350614,
+      "change": 0.045064891187557216
+    },
+    "pair_last_age": {
+      "train": 0.19906880594750417,
+      "later": 0.2441336971350614,
+      "change": 0.045064891187557216
+    },
+    "pair_mean_7d": {
+      "train": 0.20472993475952056,
+      "later": 0.2946793997271487,
+      "change": 0.08994946496762812
+    },
+    "pair_ndays_7d": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    },
+    "cin_day_last": {
+      "train": 0.03272454862691549,
+      "later": 0.0021145975443383354,
+      "change": -0.030609951082577157
+    },
+    "cin_occ_28d": {
+      "train": 0.03296161432256107,
+      "later": 0.002251023192360164,
+      "change": -0.030710591130200905
+    },
+    "cin_dow_56d": {
+      "train": 0.037513275678956154,
+      "later": 0.0043656207366985,
+      "change": -0.03314765494225765
+    },
+    "cin_seats_per_show": {
+      "train": 0.06215862539827037,
+      "later": 0.006139154160982265,
+      "change": -0.05601947123728811
+    },
+    "cin_price_med_28d": {
+      "train": 0.03296161432256107,
+      "later": 0.002251023192360164,
+      "change": -0.030710591130200905
+    },
+    "cin_nfilms_7d": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    },
+    "occu_perc": {
+      "train": 0.0,
+      "later": 0.0,
+      "change": 0.0
+    }
+  },
+  "n_train": 105456,
+  "n_later": 14660,
+  "mae_v1_later": {
+    "overall": 7.701337707627373,
+    "n": 14660,
+    "hist_segment": {
+      "cold_film": {
+        "mae": 9.514088094599629,
+        "n": 1669
+      },
+      "warm_film_cold_pair": {
+        "mae": 7.168867939230635,
+        "n": 1910
+      },
+      "warm_pair": {
+        "mae": 7.520084829888999,
+        "n": 11081
+      }
+    },
+    "cinema_size_band": {
+      "large": {
+        "mae": 3.6429635599159074,
+        "n": 2854
+      },
+      "medium": {
+        "mae": 6.688026777341208,
+        "n": 4272
+      },
+      "small": {
+        "mae": 9.875464517132292,
+        "n": 7443
+      },
+      "unknown": {
+        "mae": 4.728131868131869,
+        "n": 91
+      }
+    },
+    "film_unseen_in_train": {
+      "False": {
+        "mae": 7.511001936471039,
+        "n": 12695
+      },
+      "True": {
+        "mae": 8.931013338583949,
+        "n": 1965
+      }
+    },
+    "worst_served_group": "small",
+    "worst_served_rule": "largest MAE among cinema_size_band values with >= 100 rows",
+    "bands_below_min_rows_not_ranked": {
+      "unknown": {
+        "mae": 4.728131868131869,
+        "n": 91
+      }
+    }
+  },
   "mae_by_group": {
-    "City Centre": 10.8842,
-    "Highway": 5.2143,
-    "Mall": 4.5128
+    "large": 3.6429635599159074,
+    "medium": 6.688026777341208,
+    "small": 9.875464517132292,
+    "unknown": 4.728131868131869
   },
-  "worst_served_group": "City Centre",
-  "mae_v1_on_check": 7.7683,
-  "mae_v2_on_check": 6.833,
-  "decision": "promote",
-  "n_later_fit": 210,
-  "n_check": 90,
-  "v2_run_id": "80c4c3e07af94bf8be909fde050277a2",
+  "worst_served_group": "small",
+  "mae_v1_on_check": 7.745677859524892,
+  "mae_v2_on_check": 7.384445572064347,
+  "mae_v2_embargo": 7.372629241217723,
+  "mae_v1_check_tables": {
+    "overall": 7.745677859524892,
+    "n": 4398,
+    "hist_segment": {
+      "cold_film": {
+        "mae": 8.825754744461888,
+        "n": 1365
+      },
+      "warm_film_cold_pair": {
+        "mae": 3.917020576131687,
+        "n": 243
+      },
+      "warm_pair": {
+        "mae": 7.550716845878136,
+        "n": 2790
+      }
+    },
+    "cinema_size_band": {
+      "large": {
+        "mae": 3.128609770808203,
+        "n": 829
+      },
+      "medium": {
+        "mae": 7.0962510856840755,
+        "n": 1261
+      },
+      "small": {
+        "mae": 9.855004923378926,
+        "n": 2256
+      },
+      "unknown": {
+        "mae": 5.588653846153846,
+        "n": 52
+      }
+    },
+    "film_unseen_in_train": {
+      "False": {
+        "mae": 7.37345478847048,
+        "n": 2868
+      },
+      "True": {
+        "mae": 8.443413655462185,
+        "n": 1530
+      }
+    }
+  },
+  "mae_v2_check_tables": {
+    "overall": 7.384445572064347,
+    "n": 4398,
+    "hist_segment": {
+      "cold_film": {
+        "mae": 9.463102561174132,
+        "n": 1365
+      },
+      "warm_film_cold_pair": {
+        "mae": 3.60742554256349,
+        "n": 243
+      },
+      "warm_pair": {
+        "mae": 6.696434488563935,
+        "n": 2790
+      }
+    },
+    "cinema_size_band": {
+      "large": {
+        "mae": 2.9188933523202913,
+        "n": 829
+      },
+      "medium": {
+        "mae": 6.455865773502857,
+        "n": 1261
+      },
+      "small": {
+        "mae": 9.597200075284336,
+        "n": 2256
+      },
+      "unknown": {
+        "mae": 5.0942101276329534,
+        "n": 52
+      }
+    },
+    "film_unseen_in_train": {
+      "False": {
+        "mae": 6.549766708620424,
+        "n": 2868
+      },
+      "True": {
+        "mae": 8.949059284716096,
+        "n": 1530
+      }
+    }
+  },
+  "bootstrap_gain_v2_over_v1": {
+    "gain": 0.04663662677583935,
+    "ci_low": 0.0006467195499421369,
+    "ci_high": 0.10109485216832831,
+    "ci": 0.95,
+    "n_boot": 2000,
+    "n_dates": 10,
+    "seed": 42,
+    "mae_model": 7.384445572064347,
+    "mae_base": 7.745677859524892
+  },
+  "decision": "keep",
+  "decision_rule": "promote iff MAE(v2) <= (1 - 0.1) x MAE(v1) on the check rows AND the lower bound of the 95% date-block bootstrap CI of the gain (1 - MAE_v2/MAE_v1) is > 0",
+  "min_improvement": 0.1,
+  "threshold_mae_v2": 6.971110073572403,
+  "n_later_fit": 10262,
+  "n_check": 4398,
+  "n_fit_rows": 115718,
+  "later_fit_dates": [
+    "2018-09-01",
+    "2018-09-18"
+  ],
+  "check_dates": [
+    "2018-09-21",
+    "2018-09-30"
+  ],
+  "embargo_cutoff_date": "2018-09-14",
+  "v2_estimator": {
+    "name": "lightgbm_resid",
+    "model": "lightgbm_l1",
+    "residual": true,
+    "drop_columns": [],
+    "settings": {
+      "bagging_freq": 1,
+      "n_estimators": 232,
+      "learning_rate": 0.011145856341767194,
+      "num_leaves": 15,
+      "min_child_samples": 23,
+      "feature_fraction": 0.5825226484253203,
+      "bagging_fraction": 0.6859534631693757,
+      "lambda_l2": 0.5285888869999559
+    },
+    "selection": "CV-best non-baseline estimator in reports/model_selection.json; not re-tuned"
+  },
+  "v1_version": "1",
+  "v1_run_id": "d400bd0d4a41493cace3a6fe3aa00b15",
   "v2_version": "2",
-  "mae_v1_on_all_later": 7.9657
+  "v2_run_id": "e7d1964487924827ae4f0a176faeca88",
+  "v2_reused_existing_run": true,
+  "champion_version": "1",
+  "holdout_mae": {
+    "v1": 8.94784864817668,
+    "v2": 8.767219114972928,
+    "champion": 8.947848569491526,
+    "champion_version": "1",
+    "n": 22125,
+    "note": "for the record only; the decision and the settings were fixed before the holdout was read"
+  },
+  "holdout_predictions_rows": 22125,
+  "data_sha256": "5774a749e9130bfa58a22c6cf0f6acfcbeabcd18ec42ba41a63aa2ede7f71abb"
 }

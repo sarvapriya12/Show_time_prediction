@@ -1,4 +1,4 @@
-"""Drift (PSI) and per-group error. Pure functions, easy to test."""
+"""Drift (PSI, missing rates), per-group error and the promotion rule. Pure functions, easy to test."""
 from __future__ import annotations
 
 import numpy as np
@@ -31,6 +31,24 @@ def mae_by_group(y_true: pd.Series, y_pred, groups: pd.Series) -> dict[str, floa
     return {str(g): float(v) for g, v in err.groupby(groups).mean().items()}
 
 
-def decide(mae_v1: float, mae_v2: float, min_improvement: float) -> str:
-    """Client rule: promote v2 only if its MAE is at least 10% lower than v1's."""
-    return "promote" if mae_v2 <= mae_v1 * (1 - min_improvement) else "keep"
+def missing_rate_change(train_df: pd.DataFrame, later_df: pd.DataFrame, cols: list[str]) -> dict[str, float]:
+    """Share of missing values in `later_df` minus the share in `train_df`, per column (positive = more missing)."""
+    return {c: float(later_df[c].isna().mean() - train_df[c].isna().mean()) for c in cols}
+
+
+def most_drifted(psi_dict: dict[str, float]) -> str:
+    """Name with the largest PSI (ties: the first one). NaN values are ignored."""
+    valid = {k: v for k, v in psi_dict.items() if v is not None and not np.isnan(v)}
+    if not valid:
+        raise ValueError("no PSI values")
+    return max(valid, key=valid.get)
+
+
+def decide(mae_v1: float, mae_v2: float, min_improvement: float, ci_low: float | None = None) -> str:
+    """Promotion rule: 'promote' iff MAE(v2) <= MAE(v1) * (1 - min_improvement) AND (ci_low is None or ci_low > 0).
+
+    `ci_low` is the lower bound of the date-block bootstrap CI of the gain of v2 over v1. With ci_low=None only the
+    improvement threshold is checked (the old behaviour).
+    """
+    improved = mae_v2 <= mae_v1 * (1 - min_improvement) + 1e-12      # tiny slack so an exact 10% counts
+    return "promote" if improved and (ci_low is None or ci_low > 0) else "keep"
