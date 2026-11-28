@@ -1,105 +1,255 @@
-# Show-time occupancy prediction
+# Cinema show occupancy forecast (MP307, real OpenML data)
 
-**Group:** G115  **Problem:** MP307 — Cinema Show Occupancy (Dehradun)
-**Course:** SCSE3040 MLOps mini project  **Faculty:** Dr. Pulkit Dwivedi  **Batch:** 41
+**Group:** G115 | **Problem:** MP307, Cinema Show Occupancy (Dehradun)
+**Course:** SCSE3040 MLOps mini project | **Faculty:** Dr. Pulkit Dwivedi | **Batch:** 41
+**Client:** Dehradun Single-Screen Owners' Forum
 
-| Enrolment no. | Name |
-|---|---|
-| S24CSEU0291 | Rishu Kumar |
-| S24CSEU0345 | Riya Suwalka |
-| S24CSEU0264 | Manthan |
-| S24CSEU0763 | Harsh Agrawal |
+| Enrolment no. | Member | Role (see Team and roles) |
+|---|---|---|
+| S24CSEU0291 | Rishu Kumar | [assign] |
+| S24CSEU0345 | Riya Suwalka | [assign] |
+| S24CSEU0264 | Manthan | [assign] |
+| S24CSEU0763 | Harsh Agrawal | [assign] |
 
-Client: Dehradun Single-Screen Owners' Forum. Owners fix show timings a week ahead,
-so we predict `occupancy_pct` (share of seats filled) for each show. It is a regression
-problem scored with MAE.
+**Data approval:** the project uses the real OpenML 43388 Cinema-Tickets dataset instead of the synthetic
+MP307 files, with faculty approval: `[TO BE FILLED BY THE GROUP: faculty approval reference/date]`.
+The original synthetic-data version of this project is kept at git tag `mp307-synthetic`.
 
-## Pipeline at a glance
+## Business problem and what is predicted
+
+Single-screen owners fix show timings about a week ahead. For each film, cinema and day, the forecast
+should say how full the seats will be, so that owners can plan shows and staffing in advance. The model
+predicts **occupancy in percent** (`occu_perc`, tickets sold as a share of seats offered) for a row dated
+D, using only information available at cutoff D-7. The metric is **MAE** (mean absolute error, in
+percentage points). The API returns the same number as `prediction` and `occupancy_pct`.
+
+## RESULTS
 
 ```
-data/raw (DVC) -> data_checks -> cleaning -> train v1 (MLflow) -> registry @champion
-        -> FastAPI /predict + /health -> Docker mp307-api:1.0 -> GitHub Actions -> k8s
-        -> later.csv: PSI, MAE per location, retrain v2, promotion rule -> holdout predictions
++----------------------------------------------------------------------------------------------+
+| RESULTS (holdout 2018-10-01..2018-11-04, n = 22,125 rows; scored once)                       |
+|                                                                                              |
+| v1 = champion (MLflow version 1): rule-based lag baseline (LagBaselineRegressor = baseline E)|
+|      selected by lowest rolling-CV mean MAE on train (7.9961)                                 |
+|      holdout MAE 8.9478   | best baseline (baseline E) 8.9478 | per-cinema median 12.5577       |
+|      global median 15.3982                                                                   |
+|                                                                                              |
+| IMPROVEMENT GATE: NOT MET. Required MAE <= 8.50 and bootstrap CI of the gain > 0.            |
+|      The project reports this as a failed gate. The stretch goal (8.05) was not met either.  |
+|                                                                                              |
+| v2 challenger (LightGBM residual on baseline E), check set 2018-09-21..09-30, n = 4,398:     |
+|      MAE v1 7.7457 vs v2 7.3844; gain 4.66%, 95% date-block bootstrap CI [0.0006, 0.1011]   |
+|      Promotion needs gain >= 10% (MAE v2 <= 6.9711): NOT met.                                |
+|                                                                                              |
+| DECISION: KEEP. Champion stays version 1.                                                    |
++----------------------------------------------------------------------------------------------+
 ```
 
-## Layout
+The v1 champion is effectively lag persistence. The learned models did not beat it in cross-validation
+(see MODEL_CARD.md). Read MODEL_CARD.md before quoting any number.
 
-| Path | What |
+## Architecture
+
+```
+ OpenML 43388 (ARFF, md5 checked)            params.yaml  (contract: cutoff, splits, gate, API bounds)
+        |  showtime.ingest                        |
+        v                                         |
+ data/raw/cinema_tickets.parquet (142,524 rows)   |
+        |  showtime.clean_data  -> cleaning.py, validate.py, data_checks.py (7 problem checks)
+        v                                         |
+ data/processed/cinema_clean.parquet (142,241 rows)
+        |  showtime.make_features -> features.py  (ONE features() for offline and API; cutoff D-7)
+        v
+ features.parquet  (point-in-time features for every row: 17 model features plus hist_segment)
+        |  showtime.train --reset
+        |    baselines.py (global, cinema, film, pair_last, baseline E)
+        |    tune.py (rolling-origin CV on train, Jun/Jul/Aug, 7-day embargo; Optuna LightGBM, 40 trials)
+        |    estimators.py (LightGBM l1, HistGB, Ridge, LagBaselineRegressor, ResidualRegressor)
+        |    evaluate.py (holdout scored once, bootstrap, gate verdict)
+        v
+ MLflow (mlflow.db): experiment mp307-cinema-occupancy, registry mp307-occupancy-model, alias champion
+        |  models/model.joblib (champion)  +  models/history_snapshot.parquet (+ snapshot_meta.json)
+        v
+ FastAPI app/main.py: POST /predict, GET /health  (features recomputed from the snapshot per request)
+        |  Dockerfile (python:3.12-slim, non-root uid 10001, HEALTHCHECK on /health)  -> image mp307-api:1.0
+        v
+ k8s/: Deployment mp307-api (3 replicas, probes on /health), Service mp307-svc (80 -> 8000)
+        |
+        v
+ showtime.monitor: PSI drift, MAE by group, v2 challenger + promotion rule (monitoring.py)
+        -> predictions/holdout_predictions.csv, reports/findings.yaml, reports/monitoring.json
+```
+
+## Repository layout
+
+| Path | What it is |
 |---|---|
-| `params.yaml` | every setting (paths, columns, experiments, rules); read with `yaml.safe_load` |
-| `src/showtime/data_checks.py` | the seven data-problem checks |
-| `src/showtime/cleaning.py` | cleaning driven by what the checks found |
-| `src/showtime/modeling.py` | one sklearn `Pipeline` (impute, scale, one-hot, regressor) |
-| `src/showtime/tracking.py` | MLflow tracking, registry, `champion` alias |
-| `src/showtime/train.py` | trains v1 (4 settings), registers version 1 |
-| `src/showtime/monitoring.py`, `monitor.py` | PSI, MAE per group, v2 retrain, promotion rule, holdout predictions |
-| `src/showtime/logging_utils.py` | JSON logs to stdout |
-| `app/main.py` | FastAPI service |
-| `tests/` | pytest (includes `TestClient` tests); no CSVs needed |
-| `k8s/` | Deployment `mp307-api` (3 replicas) and Service `mp307-svc` (80 -> 8000) |
-| `reports/findings.yaml` | the filled form; written by `monitor.py` |
-| `predictions/holdout_predictions.csv` | `record_id,prediction` for September |
-| `mlflow.db` | MLflow runs and registry (committed) |
-| `models/model.joblib` | the champion pipeline the API loads |
+| `README.md`, `MODEL_CARD.md`, `DATA_CARD.md`, `VIVA_NOTES.md` | Documentation (this file, model card, data card, viva prep) |
+| `params.yaml` | All settings: paths, MLflow, ingest, the `contract:` block (cutoff, splits, gate, API bounds), `train:` search space |
+| `dvc.yaml` | DVC stages `clean`, `features`, `train`, `monitor` |
+| `data/raw/cinema_tickets.parquet.dvc` | Pointer (md5) for the raw parquet; the parquet itself is not committed |
+| `data/processed/` | Cleaned and feature parquet files (not committed, rebuilt by the stages) |
+| `src/showtime/` | Library code, see the module table below |
+| `app/main.py`, `app/log_config.json` | FastAPI service and JSON logging config for uvicorn |
+| `models/` | `model.joblib` (champion, portable), `history_snapshot.parquet` and `snapshot_meta.json` (history for the API) |
+| `mlflow.db` | MLflow SQLite tracking and registry store (committed) |
+| `mlartifacts/` | MLflow artifact root on the author's machine (local only, not committed) |
+| `predictions/holdout_predictions.csv` | Holdout predictions, 22,125 rows, columns `record_id`, `prediction` |
+| `reports/` | `cleaning_report.json`, `data_issues.json`, `features_report.json`, `evaluation.json`, `model_selection.json`, `monitoring.json`, `findings.yaml`, `eda/` (profile and 4 PNG plots) |
+| `tests/` | pytest suite, one `test_<module>.py` per area (API, baselines, cleaning, features, monitoring, tracking, real artifacts and more); `synth.py` holds synthetic helpers |
+| `Dockerfile`, `.dockerignore` | Container build (models and src are copied, data/reports/tests are not) |
+| `k8s/deployment.yaml`, `k8s/service.yaml` | Kubernetes manifests |
+| `.github/workflows/ci.yml` | CI: `pytest -q`, then docker build and a container smoke test |
+| `requirements.txt`, `requirements-dev.txt` | Pinned runtime and dev dependencies |
+| `pytest.ini`, `.gitignore`, `.dvcignore`, `.dvc/` | Test, ignore and DVC configuration |
 
-## What we found in `train.csv`
+`src/showtime/` modules (one line each):
 
-| Problem | Result |
+| Module | Purpose |
 |---|---|
-| leaking column | **yes** — `tickets_scanned_pct` (absent from the holdout file, correlation 0.998 with the target) |
-| unit mix-up | **yes** — `distance_to_metro_km` for `Mall` is in metres (factor 1000) |
-| sentinel value | **yes** — `star_rating` = 9999, 61 rows |
-| duplicate rows | **yes** — 50 extra copies |
-| stuck sensor | **yes** — `show_hour` = 20 from 2026-04-21 to 2026-05-07 |
-| target typos | no |
-| spelling variants | no (3 clean levels in each text column) |
+| `ingest.py` | Download OpenML 43388, check md5, write the canonical parquet |
+| `config.py` | Load `params.yaml`, path helpers, `sha256_of` |
+| `cleaning.py` | Cleaning steps in contract order, leak-column list, `record_id` |
+| `validate.py` | Post-cleaning validation (key unique, show_time 1..60, target 0..100) |
+| `data_checks.py` | The seven data-problem checks on the raw frame |
+| `clean_data.py` | DVC stage `clean` (raw -> cleaned parquet and cleaning report) |
+| `groups.py` | `cinema_size_band` tertiles of the per-cinema seats-per-show estimate |
+| `splits.py` | Split A by date, v2 later-fit check (70/30 by rows) |
+| `features.py` | Point-in-time `build_features` (17 features, cutoff D-7), reference version, `assert_no_leak` |
+| `make_features.py` | DVC stage `features` |
+| `baselines.py` | Global, cinema, film, pair_last->cinema median and baseline E |
+| `estimators.py` | sklearn-compatible LightGBM, HistGB, Ridge, LagBaselineRegressor, ResidualRegressor, clipping |
+| `tune.py` | Rolling-origin CV (3 folds, embargo) and the Optuna search for LightGBM |
+| `evaluate.py` | MAE tables by segment, date-block bootstrap, permutation importance, gate verdict |
+| `train.py` | DVC stage `train`: CV, selection, holdout once, MLflow registration |
+| `tracking.py` | MLflow helpers: SQLite store, idempotent registration, `champion` alias, `data_sha256` on every run |
+| `snapshot.py` | Export and load the history snapshot used by the API |
+| `monitoring.py` | PSI, missing-rate change, MAE by group, the promotion rule (`decide`) |
+| `monitor.py` | DVC stage `monitor`: drift, v2 challenger, holdout predictions |
+| `report.py` | Writes `reports/findings.yaml` |
+| `eda.py` | Exploratory profile and plots (`reports/eda/`) |
+| `logging_utils.py` | One JSON log line per event, to stdout |
 
-Cleaning: drop duplicates, divide Mall distances by 1000, turn 9999 into missing, blank the
-stuck `show_hour` readings, drop the leaking column. Missing values are imputed *inside* the
-model pipeline (median fitted on train only), so the API and training cannot disagree.
+## The seven data problems (from reports/findings.yaml and reports/data_issues.json)
 
-## Monitoring and retraining (numbers are in `reports/findings.yaml`)
+| # | Problem | Found? | Evidence and handling |
+|---|---|---|---|
+| 1 | Leaking columns | Yes | `capacity` (equals `tickets_sold*100/occu_perc`) and `ticket_price` (post-event). Also `tickets_sold`, `tickets_out`, `ticket_use`, `total_sales`. Never model inputs; only lagged per-cinema aggregates may use them |
+| 2 | Unit mix-up | No | No cinema is a clean factor off the others |
+| 3 | Sentinel value | Yes | `capacity = -2`, 54 rows (53 are cinema 557). Dropped with `occu_perc == 0` |
+| 4 | Duplicate rows | Yes | 106 exact duplicate copies; first kept |
+| 5 | Stuck sensor | Yes | Cinema 557, occupancy 0 from 2018-09-29 to 2018-10-13 (15 days). Fixed-price runs in `ticket_price` are real pricing, not faults |
+| 6 | Target typos | No | 164 rows above 100 form a continuous tail (max 147.5, 88% <= 110): genuine over-sales. Target is clipped to [0, 100] and flagged `target_clipped` |
+| 7 | Spelling variants | No | No text column was checked (`date` is ignored by design) |
 
-- PSI (10 quantile bins of cleaned train): `ticket_price_rs` moved the most by far;
-  later prices are much higher than anything in train.
-- v1's MAE on `later.csv` is worst for `City Centre`.
-- v2 = same settings as v1, retrained on train + first 70% of `later.csv` (by date), compared
-  with v1 on the last 30%. The client's rule: promote only if v2's MAE is at least 10% lower.
+## How to reproduce
 
-## Run it
+Requires Python 3.12 (CI and the Docker image use 3.12).
 
 ```bash
-python -m venv .venv && . .venv/Scripts/activate      # Python 3.12
+python -m venv .venv
+source .venv/Scripts/activate          # Git Bash on Windows; use .venv/bin/activate on Linux/macOS
 pip install -r requirements-dev.txt
-dvc pull                                               # or put train.csv / later.csv from the zip in data/raw/
 export PYTHONPATH=src
 
-python -m showtime.data_checks          # prints the seven checks
-python -m showtime.train --reset        # clean, 4 runs, register v1, alias champion
-python -m showtime.monitor              # PSI, MAE per group, v2, decision, holdout CSV, findings.yaml
-pytest                                  # tests
+# only if data/raw/cinema_tickets.parquet is missing (downloads from OpenML, checks md5)
+python -m showtime.ingest
+
+python -m showtime.clean_data          # DVC stage clean
+python -m showtime.make_features       # DVC stage features
+python -m showtime.train --reset       # DVC stage train: CV, selection, holdout, MLflow v1
+python -m showtime.monitor             # DVC stage monitor: PSI, v2 challenger, findings
+python -m showtime.snapshot            # history snapshot for the API
+pytest                                 # test suite (also run in CI)
 ```
 
-Serve locally:
+DVC: `dvc repro` runs the four stages in order. The raw parquet is pinned by
+`data/raw/cinema_tickets.parquet.dvc` (md5 `a3af02f2d606a695ba0773f5f9e487f8`), but `.dvc/config`
+has **no remote**, so `dvc pull` cannot fetch it; re-create it with `python -m showtime.ingest`.
+Run `dvc add data/raw/cinema_tickets.parquet` only if the raw file is intentionally changed.
+The `data_sha256` logged in every MLflow run is the SHA-256 of the raw parquet
+(`5774a749e9130bfa58a22c6cf0f6acfcbeabcd18ec42ba41a63aa2ede7f71abb`).
+
+## Run the API
+
+Local:
 
 ```bash
+export PYTHONPATH=src
 uvicorn app.main:app --port 8000
-curl localhost:8000/health
-curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{"ticket_price_rs":450,"days_since_release":10,"star_rating":4.0,"show_hour":18,"screen_seats":200,"distance_to_metro_km":2.5,"language":"hindi","location":"Mall"}'
+curl -s http://localhost:8000/health
+curl -s -X POST http://localhost:8000/predict -H 'Content-Type: application/json' \
+  -d '{"cinema_code":445,"film_code":1576,"date":"2018-11-11","planned_shows":4}'
 ```
 
-`ticket_price_rs` above 800 and `distance_to_metro_km` below 0 return 422 (rules in the pydantic schema).
+Request body (`extra="forbid"`, so any other field is rejected):
 
-Docker and Kubernetes:
+| Field | Type | Rule (out of range or wrong type gives 422) |
+|---|---|---|
+| `cinema_code` | int | 1 to 10000 |
+| `film_code` | int or null | 1 to 10000; `null` or unknown = cold-start film |
+| `date` | date | from 2018-03-01 to snapshot_asof + 28 days (2018-11-04 + 28 = 2018-12-02) |
+| `planned_shows` | int | 1 to 60 (number of showings that day) |
+
+Response: `prediction` and `occupancy_pct` (same value, clipped to [0, 100]), `cold_start`
+(true when `hist_segment` is `cold_film`), `hist_segment`, `model_file`, `snapshot_asof`.
+`/health` returns 200 `{"status":"ok",...}` only when the model and the snapshot are loaded; otherwise 503.
+
+Docker:
 
 ```bash
 docker build -t mp307-api:1.0 .
 docker run -p 8000:8000 mp307-api:1.0
-kubectl apply -f k8s/
+curl -s http://localhost:8000/health
 ```
 
-## Notes
+Kubernetes (the image must be visible to the cluster; `imagePullPolicy` is `IfNotPresent`):
 
-- `train.csv` and `later.csv` are tracked with DVC (`data/raw/*.dvc`); the CSVs are not in git.
-  Never open `train.csv` in Excel and save it: its hash must stay the original one.
-- Every MLflow run logs `data_sha256` (SHA-256 of the original `train.csv`) and an `mae_*` metric.
+```bash
+kubectl apply -f k8s/
+kubectl get deployment mp307-api      # 3 replicas
+kubectl get service mp307-svc         # ClusterIP, port 80 -> container port 8000
+```
+
+Deployment names: image `mp307-api:1.0`, Deployment `mp307-api`, Service `mp307-svc`, readiness and
+liveness probes on `/health`, resources 100m/256Mi requested and 500m/1Gi limit.
+
+## MLflow
+
+- Tracking store: `sqlite:///mlflow.db` (committed). Experiment `mp307-cinema-occupancy`.
+- Registered model `mp307-occupancy-model`: version 1 (run `d400bd0d4a41493cace3a6fe3aa00b15`, the champion)
+  and version 2 (run `e7d1964487924827ae4f0a176faeca88`, the v2 challenger, not promoted).
+- Alias `champion` points to version 1.
+- Every run logs `data_sha256`. Metric names start with `mae_`.
+- Artifact files are local only (`mlartifacts/`). The portable model is `models/model.joblib`, which the API loads.
+  Loading it needs `src/` on the path (`PYTHONPATH=src`), because it refers to `showtime.estimators`.
+- View runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
+
+## Licence and attribution
+
+The data is OpenML dataset 43388 "Cinema-Tickets", licensed **CC BY-NC-SA 4.0**. Attribution is required
+(OpenML dataset 43388). Non-commercial use only. Derived data must be shared under the same licence.
+Any commercial deployment needs a different licence or a different dataset. The source does not state
+the country or the currency; the data is not the Dehradun data from the MP307 brief.
+
+## Known limitations
+
+- One year only (2018-02-21 to 2018-11-04, about 8 months). Seasonality and the 2018 film mix may not hold later.
+- Anonymised integer codes; no film metadata (genre, cast, release date), no holiday calendar.
+- Reporting outages exist (cinema 557). 23 calendar days inside the range have no rows at all.
+- The target carries estimation error: the seats-per-show is an estimate per cinema.
+- The champion is essentially lag persistence: it did not beat the rule in CV and the gate was not met.
+- The v2 check set is only 10 dates (2018-09-21 to 2018-09-30, n = 4,398 rows).
+- Drift monitoring (PSI) has blind spots; see MODEL_CARD.md.
+
+## Team and roles
+
+| Stage | Owns | Members |
+|---|---|---|
+| Data (P1-P3) | ingest, cleaning, validation and the seven data checks | [assign] |
+| Modelling (P4-P5) | features, time splits, baselines, models, CV, MLflow registry | [assign] |
+| Service (P6-P7) | API, snapshot, Dockerfile, CI, Kubernetes manifests | [assign] |
+| Ops and monitoring (P8-P10) | drift (PSI), v2 challenger, holdout predictions, documentation | [assign] |
+
+Documents: `README.md` (this file), `MODEL_CARD.md` (model, gate and decision), `DATA_CARD.md` (data),
+`VIVA_NOTES.md` (talking points per role).
