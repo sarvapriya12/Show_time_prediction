@@ -62,3 +62,17 @@ leak before anything else. If a phase fails after one retry -> stop and report t
 ## Artifacts
 `models/model_v3.joblib` (point model + hit classifier + conformal quantiles, picklable, `predict_full`), `reports/v3_*.json`,
 MLflow version 3, API response gains `interval_80`, `interval_90`, `hit_probability`, `model_version` (existing fields unchanged).
+
+---
+## Outcome and deviation (appended 2026-11-29, after Q2; the rules above are unchanged)
+
+- The pre-registered promotion rule was evaluated on rolling CV before any holdout scoring (`reports/v3_gate.json`, written before
+  `reports/v3_holdout_scored.json`). All four clauses passed, so the literal verdict is **promote**.
+- **Decision taken: NOT promoted.** `@champion` stays on version 1; v3 is registered as version 3 (tag `stage=v3`) as a candidate.
+  This deliberately deviates from the pre-registered verdict.
+- Reasons, all from the holdout "second look" (the holdout was already scored for v1/v2, so it informs but did not enter the gate):
+  overall gain over v1 is small and its date-block bootstrap interval includes zero; busy shows (actual 60-100%) are predicted
+  worse by v3's point model; `cold_film` is worse on the holdout; the conformal intervals under-cover on the holdout. Also, the
+  graded course decision logic (v1 vs v2, decision `keep`, champion = version 1) must stay consistent.
+- Nothing was re-tuned, re-selected or re-run after the holdout was scored (the scoring function refuses a second run).
+- To promote later: fix busy-show under-prediction, recalibrate the intervals on more months, and evaluate on a fresh period.
