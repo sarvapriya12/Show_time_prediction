@@ -1,0 +1,1039 @@
+{
+  "v1": {
+    "version": "1",
+    "run_id": "d400bd0d4a41493cace3a6fe3aa00b15",
+    "candidate": "lag_baseline",
+    "mae_cv_mean": 7.996085853167345,
+    "mae_train": 10.0597524527225
+  },
+  "holdout_scored_once": true,
+  "cv_table": [
+    {
+      "name": "baseline_e",
+      "mae_cv_mean": 7.996085853167345,
+      "fold_mae": {
+        "2018-06": 7.8282785469108305,
+        "2018-07": 7.88454500816224,
+        "2018-08": 8.275434004428964
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 9.799129549814152,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.091667950361767,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 7.807419994710394,
+          "n": 45372
+        }
+      },
+      "kind": "baseline",
+      "run_id": "a6bc22c6731d46e585b5b86b2da842ce"
+    },
+    {
+      "name": "lag_baseline",
+      "mae_cv_mean": 7.996085853167345,
+      "fold_mae": {
+        "2018-06": 7.8282785469108305,
+        "2018-07": 7.88454500816224,
+        "2018-08": 8.275434004428964
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 9.799129549814152,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.091667950361767,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 7.807419994710394,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "lag_baseline",
+      "residual": false,
+      "drop_columns": [],
+      "settings": {},
+      "run_id": "146340d4c0fc4dd8b195fb8775421d0b"
+    },
+    {
+      "name": "lightgbm_resid",
+      "mae_cv_mean": 8.047922787627451,
+      "fold_mae": {
+        "2018-06": 8.493037856743012,
+        "2018-07": 7.7406859225964615,
+        "2018-08": 7.910044583542882
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 9.162217854752976,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.001168982046135,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 7.916507425946602,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "lightgbm_l1",
+      "residual": true,
+      "drop_columns": [],
+      "settings": {
+        "bagging_freq": 1,
+        "n_estimators": 232,
+        "learning_rate": 0.011145856341767194,
+        "num_leaves": 15,
+        "min_child_samples": 23,
+        "feature_fraction": 0.5825226484253203,
+        "bagging_fraction": 0.6859534631693757,
+        "lambda_l2": 0.5285888869999559
+      },
+      "run_id": "8eb006e30c844970ac5944f03902832a"
+    },
+    {
+      "name": "lightgbm_resid_noplanned",
+      "mae_cv_mean": 8.121678512553634,
+      "fold_mae": {
+        "2018-06": 8.695519049611715,
+        "2018-07": 7.764405044840282,
+        "2018-08": 7.905111443208906
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 9.176204721513145,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.002117065740483,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 7.999817051525311,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "lightgbm_l1",
+      "residual": true,
+      "drop_columns": [
+        "planned_shows"
+      ],
+      "settings": {
+        "bagging_freq": 1,
+        "n_estimators": 232,
+        "learning_rate": 0.011145856341767194,
+        "num_leaves": 15,
+        "min_child_samples": 23,
+        "feature_fraction": 0.5825226484253203,
+        "bagging_fraction": 0.6859534631693757,
+        "lambda_l2": 0.5285888869999559
+      },
+      "run_id": "0e2ab38dc7314e6da55203e1fb71c66c"
+    },
+    {
+      "name": "lightgbm_noplanned",
+      "mae_cv_mean": 8.206272707677288,
+      "fold_mae": {
+        "2018-06": 8.325933870639291,
+        "2018-07": 8.227319955923724,
+        "2018-08": 8.065564296468851
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 9.17424574418181,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 7.787527727579913,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.161081700774927,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "lightgbm_l1",
+      "residual": false,
+      "drop_columns": [
+        "planned_shows"
+      ],
+      "settings": {
+        "bagging_freq": 1,
+        "n_estimators": 213,
+        "learning_rate": 0.016108343796244574,
+        "num_leaves": 38,
+        "min_child_samples": 24,
+        "feature_fraction": 0.5206097952802857,
+        "bagging_fraction": 0.6127094087542336,
+        "lambda_l2": 1.9854806622758803
+      },
+      "run_id": "fa35c18b52274b20b33f1d2e0b0b1e8c"
+    },
+    {
+      "name": "lightgbm",
+      "mae_cv_mean": 8.251122078068555,
+      "fold_mae": {
+        "2018-06": 8.292925030697134,
+        "2018-07": 8.315154485070238,
+        "2018-08": 8.14528671843829
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 9.133805362059832,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 7.74892670722556,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.230953997617707,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "lightgbm_l1",
+      "residual": false,
+      "drop_columns": [],
+      "settings": {
+        "bagging_freq": 1,
+        "n_estimators": 213,
+        "learning_rate": 0.016108343796244574,
+        "num_leaves": 38,
+        "min_child_samples": 24,
+        "feature_fraction": 0.5206097952802857,
+        "bagging_fraction": 0.6127094087542336,
+        "lambda_l2": 1.9854806622758803
+      },
+      "run_id": "bf13ed65651b402e922258e4815d195a"
+    },
+    {
+      "name": "baseline_pair_last_cinema_median",
+      "mae_cv_mean": 8.681525870977095,
+      "fold_mae": {
+        "2018-06": 9.346147517153156,
+        "2018-07": 8.401054613935969,
+        "2018-08": 8.297375481842158
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 14.782868075016168,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 10.162692366412216,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 7.807419994710394,
+          "n": 45372
+        }
+      },
+      "kind": "baseline",
+      "run_id": "5adbb5c6800a4b40a4efd507f80b0ff5"
+    },
+    {
+      "name": "hist_gb",
+      "mae_cv_mean": 8.912399165221766,
+      "fold_mae": {
+        "2018-06": 9.937211475084476,
+        "2018-07": 8.447928551661985,
+        "2018-08": 8.352057468918833
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 8.869481132126214,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.4669643664097,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.924923756684574,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "hist_gradient_boosting_absolute_error",
+      "residual": false,
+      "drop_columns": [],
+      "settings": {
+        "max_iter": 400,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0
+      },
+      "run_id": "4aad58b958904a3e902c3045ef5b9ce2"
+    },
+    {
+      "name": "hist_gb_noplanned",
+      "mae_cv_mean": 8.921948065575192,
+      "fold_mae": {
+        "2018-06": 9.884097189151616,
+        "2018-07": 8.476858190348013,
+        "2018-08": 8.404888817225949
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 8.985507064048152,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.430178646423773,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.9337231517462,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "hist_gradient_boosting_absolute_error",
+      "residual": false,
+      "drop_columns": [
+        "planned_shows"
+      ],
+      "settings": {
+        "max_iter": 400,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0
+      },
+      "run_id": "fd03a7ce88b84919b7661dedc0a6dc1f"
+    },
+    {
+      "name": "ridge_a100_noplanned",
+      "mae_cv_mean": 9.113507130432675,
+      "fold_mae": {
+        "2018-06": 10.429660073820573,
+        "2018-07": 8.593151627631375,
+        "2018-08": 8.317709689846076
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 11.147620212656571,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.327363094576524,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.513683985423938,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "ridge",
+      "residual": false,
+      "drop_columns": [
+        "planned_shows"
+      ],
+      "settings": {
+        "alpha": 100.0
+      },
+      "run_id": "82caf35ebdc24d32b91c85890936dc94"
+    },
+    {
+      "name": "ridge_a100",
+      "mae_cv_mean": 9.11382496559148,
+      "fold_mae": {
+        "2018-06": 10.368350758400636,
+        "2018-07": 8.652437346758918,
+        "2018-08": 8.320686791614886
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 11.173589794286219,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.317807674814091,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.516134848640123,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "ridge",
+      "residual": false,
+      "drop_columns": [],
+      "settings": {
+        "alpha": 100.0
+      },
+      "run_id": "aaef01bd108247db835c5b766b2badda"
+    },
+    {
+      "name": "ridge_a10_noplanned",
+      "mae_cv_mean": 9.121748565238244,
+      "fold_mae": {
+        "2018-06": 10.460335797429014,
+        "2018-07": 8.590284634266842,
+        "2018-08": 8.314625264018877
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 11.16263246911589,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.340418946263247,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.519309989349559,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "ridge",
+      "residual": false,
+      "drop_columns": [
+        "planned_shows"
+      ],
+      "settings": {
+        "alpha": 10.0
+      },
+      "run_id": "55a48b32774241a9bac045cf727b8560"
+    },
+    {
+      "name": "ridge_a10",
+      "mae_cv_mean": 9.12177178309173,
+      "fold_mae": {
+        "2018-06": 10.39765859558767,
+        "2018-07": 8.650000341350566,
+        "2018-08": 8.31765641233696
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 11.188893347224562,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.33064917470155,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.5214532030106,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "ridge",
+      "residual": false,
+      "drop_columns": [],
+      "settings": {
+        "alpha": 10.0
+      },
+      "run_id": "c5f286adf93842d5abc427de7fe62320"
+    },
+    {
+      "name": "ridge_a1",
+      "mae_cv_mean": 9.12262252120258,
+      "fold_mae": {
+        "2018-06": 10.400750129935753,
+        "2018-07": 8.649760936319485,
+        "2018-08": 8.3173564973525
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 11.190505580970365,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.331883637612089,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.522047988535336,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "ridge",
+      "residual": false,
+      "drop_columns": [],
+      "settings": {
+        "alpha": 1.0
+      },
+      "run_id": "406de88f702c49a58cb43a32e171a7e9"
+    },
+    {
+      "name": "ridge_a1_noplanned",
+      "mae_cv_mean": 9.122628268371875,
+      "fold_mae": {
+        "2018-06": 10.463567873999661,
+        "2018-07": 8.59000376386599,
+        "2018-08": 8.314313167249969
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 11.164217606188187,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.341654805017207,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 8.519937366729524,
+          "n": 45372
+        }
+      },
+      "kind": "candidate",
+      "model": "ridge",
+      "residual": false,
+      "drop_columns": [
+        "planned_shows"
+      ],
+      "settings": {
+        "alpha": 1.0
+      },
+      "run_id": "41fd7f60babd43f9a5a4d1b4f4d4c46b"
+    },
+    {
+      "name": "baseline_cinema_median",
+      "mae_cv_mean": 13.104182629951746,
+      "fold_mae": {
+        "2018-06": 14.187169147575299,
+        "2018-07": 13.073366417264722,
+        "2018-08": 12.052012325015216
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 14.782868075016168,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 10.162692366412216,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 13.29713215198801,
+          "n": 45372
+        }
+      },
+      "kind": "baseline",
+      "run_id": "3a600b7aa51a46febe4243e5371f0724"
+    },
+    {
+      "name": "baseline_film_median",
+      "mae_cv_mean": 14.422305593405236,
+      "fold_mae": {
+        "2018-06": 12.551731015234328,
+        "2018-07": 15.245254237288137,
+        "2018-08": 15.469931527693243
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 14.506053028669973,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 10.715147328244274,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 15.05147568985277,
+          "n": 45372
+        }
+      },
+      "kind": "baseline",
+      "run_id": "7e5f7632b94c4f20b0ac2464b142b750"
+    },
+    {
+      "name": "baseline_global_median",
+      "mae_cv_mean": 14.672592134148152,
+      "fold_mae": {
+        "2018-06": 13.388649261542039,
+        "2018-07": 15.426242174377768,
+        "2018-08": 15.202884966524648
+      },
+      "cv_mae_by_hist_segment": {
+        "cold_film": {
+          "mae": 14.506053028669973,
+          "n": 4639
+        },
+        "warm_film_cold_pair": {
+          "mae": 11.985442748091602,
+          "n": 6550
+        },
+        "warm_pair": {
+          "mae": 15.14765097416909,
+          "n": 45372
+        }
+      },
+      "kind": "baseline",
+      "run_id": "3331d667ff4643989346d4f3a2356d35"
+    }
+  ],
+  "ablation": [
+    {
+      "model": "lightgbm",
+      "mae_cv_mean_with_planned_shows": 8.251122078068555,
+      "mae_cv_mean_without_planned_shows": 8.206272707677288,
+      "planned_shows_gain": 0.04484937039126713
+    },
+    {
+      "model": "lightgbm_resid",
+      "mae_cv_mean_with_planned_shows": 8.047922787627451,
+      "mae_cv_mean_without_planned_shows": 8.121678512553634,
+      "planned_shows_gain": -0.07375572492618332
+    },
+    {
+      "model": "hist_gb",
+      "mae_cv_mean_with_planned_shows": 8.912399165221766,
+      "mae_cv_mean_without_planned_shows": 8.921948065575192,
+      "planned_shows_gain": -0.009548900353426149
+    },
+    {
+      "model": "ridge_a1",
+      "mae_cv_mean_with_planned_shows": 9.12262252120258,
+      "mae_cv_mean_without_planned_shows": 9.122628268371875,
+      "planned_shows_gain": -5.747169295133858e-06
+    },
+    {
+      "model": "ridge_a10",
+      "mae_cv_mean_with_planned_shows": 9.12177178309173,
+      "mae_cv_mean_without_planned_shows": 9.121748565238244,
+      "planned_shows_gain": 2.3217853486912077e-05
+    },
+    {
+      "model": "ridge_a100",
+      "mae_cv_mean_with_planned_shows": 9.11382496559148,
+      "mae_cv_mean_without_planned_shows": 9.113507130432675,
+      "planned_shows_gain": 0.00031783515880512425
+    }
+  ],
+  "permutation_importance_last_cv_fold": {
+    "fold": "2018-08",
+    "candidate": "lag_baseline",
+    "importance_mae_increase": {
+      "dow": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "planned_shows": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "film_age_days": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "film_is_new": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "film_breadth_7d": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "film_occ_7d": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "film_trend": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pair_last": {
+        "mean": 11.947790213231285,
+        "std": 0.09139025464974831
+      },
+      "pair_last_age": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pair_mean_7d": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pair_ndays_7d": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "cin_day_last": {
+        "mean": 1.8247278129829496,
+        "std": 0.04114240605748174
+      },
+      "cin_occ_28d": {
+        "mean": 0.019374680585173703,
+        "std": 0.0017998702545884134
+      },
+      "cin_dow_56d": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "cin_seats_per_show": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "cin_price_med_28d": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "cin_nfilms_7d": {
+        "mean": 0.0,
+        "std": 0.0
+      }
+    }
+  },
+  "holdout": {
+    "v1": {
+      "overall": 8.94784864817668,
+      "n": 22125,
+      "hist_segment": {
+        "cold_film": {
+          "mae": 11.757860920324786,
+          "n": 2131
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.912331033012242,
+          "n": 3020
+        },
+        "warm_pair": {
+          "mae": 8.601385059502768,
+          "n": 16974
+        }
+      },
+      "cinema_size_band": {
+        "large": {
+          "mae": 4.697892462479996,
+          "n": 4404
+        },
+        "medium": {
+          "mae": 8.695563855237584,
+          "n": 6549
+        },
+        "small": {
+          "mae": 10.834390384984301,
+          "n": 10749
+        },
+        "unknown": {
+          "mae": 9.16199290780142,
+          "n": 423
+        }
+      },
+      "film_unseen_in_train": {
+        "False": {
+          "mae": 10.971565258563901,
+          "n": 4048
+        },
+        "True": {
+          "mae": 8.494675840805577,
+          "n": 18077
+        }
+      }
+    },
+    "global_median": {
+      "overall": 15.398234124293785,
+      "n": 22125,
+      "hist_segment": {
+        "cold_film": {
+          "mae": 17.783247301736274,
+          "n": 2131
+        },
+        "warm_film_cold_pair": {
+          "mae": 12.22489072847682,
+          "n": 3020
+        },
+        "warm_pair": {
+          "mae": 15.663406386237778,
+          "n": 16974
+        }
+      },
+      "cinema_size_band": {
+        "large": {
+          "mae": 9.60170072661217,
+          "n": 4404
+        },
+        "medium": {
+          "mae": 13.98015269506795,
+          "n": 6549
+        },
+        "small": {
+          "mae": 18.776294539026885,
+          "n": 10749
+        },
+        "unknown": {
+          "mae": 11.862009456264776,
+          "n": 423
+        }
+      },
+      "film_unseen_in_train": {
+        "False": {
+          "mae": 18.70840662055336,
+          "n": 4048
+        },
+        "True": {
+          "mae": 14.656984012833988,
+          "n": 18077
+        }
+      }
+    },
+    "cinema_median": {
+      "overall": 12.557730847457627,
+      "n": 22125,
+      "hist_segment": {
+        "cold_film": {
+          "mae": 15.383047864852182,
+          "n": 2131
+        },
+        "warm_film_cold_pair": {
+          "mae": 10.061649006622517,
+          "n": 3020
+        },
+        "warm_pair": {
+          "mae": 12.647127371273715,
+          "n": 16974
+        }
+      },
+      "cinema_size_band": {
+        "large": {
+          "mae": 6.767405767484105,
+          "n": 4404
+        },
+        "medium": {
+          "mae": 11.654471675064892,
+          "n": 6549
+        },
+        "small": {
+          "mae": 15.54420550748907,
+          "n": 10749
+        },
+        "unknown": {
+          "mae": 10.936973995271869,
+          "n": 423
+        }
+      },
+      "film_unseen_in_train": {
+        "False": {
+          "mae": 15.01973567193676,
+          "n": 4048
+        },
+        "True": {
+          "mae": 12.006411738673453,
+          "n": 18077
+        }
+      }
+    },
+    "film_median": {
+      "overall": 15.250254011299434,
+      "n": 22125,
+      "hist_segment": {
+        "cold_film": {
+          "mae": 17.783247301736274,
+          "n": 2131
+        },
+        "warm_film_cold_pair": {
+          "mae": 12.10758940397351,
+          "n": 3020
+        },
+        "warm_pair": {
+          "mae": 15.491389772593378,
+          "n": 16974
+        }
+      },
+      "cinema_size_band": {
+        "large": {
+          "mae": 9.443663714804725,
+          "n": 4404
+        },
+        "medium": {
+          "mae": 13.874135745915407,
+          "n": 6549
+        },
+        "small": {
+          "mae": 18.6146557819332,
+          "n": 10749
+        },
+        "unknown": {
+          "mae": 11.516134751773048,
+          "n": 423
+        }
+      },
+      "film_unseen_in_train": {
+        "False": {
+          "mae": 17.89959733201581,
+          "n": 4048
+        },
+        "True": {
+          "mae": 14.656984012833988,
+          "n": 18077
+        }
+      }
+    },
+    "pair_last_cinema_median": {
+      "overall": 9.453892203389831,
+      "n": 22125,
+      "hist_segment": {
+        "cold_film": {
+          "mae": 15.383047864852182,
+          "n": 2131
+        },
+        "warm_film_cold_pair": {
+          "mae": 10.061649006622517,
+          "n": 3020
+        },
+        "warm_pair": {
+          "mae": 8.601385059502768,
+          "n": 16974
+        }
+      },
+      "cinema_size_band": {
+        "large": {
+          "mae": 5.059960263396912,
+          "n": 4404
+        },
+        "medium": {
+          "mae": 9.08913116506337,
+          "n": 6549
+        },
+        "small": {
+          "mae": 11.466834124104567,
+          "n": 10749
+        },
+        "unknown": {
+          "mae": 9.696406619385343,
+          "n": 423
+        }
+      },
+      "film_unseen_in_train": {
+        "False": {
+          "mae": 11.043737648221345,
+          "n": 4048
+        },
+        "True": {
+          "mae": 9.0978765835039,
+          "n": 18077
+        }
+      }
+    },
+    "baseline_e": {
+      "overall": 8.94784864817668,
+      "n": 22125,
+      "hist_segment": {
+        "cold_film": {
+          "mae": 11.757860920324786,
+          "n": 2131
+        },
+        "warm_film_cold_pair": {
+          "mae": 8.912331033012242,
+          "n": 3020
+        },
+        "warm_pair": {
+          "mae": 8.601385059502768,
+          "n": 16974
+        }
+      },
+      "cinema_size_band": {
+        "large": {
+          "mae": 4.697892462479996,
+          "n": 4404
+        },
+        "medium": {
+          "mae": 8.695563855237584,
+          "n": 6549
+        },
+        "small": {
+          "mae": 10.834390384984301,
+          "n": 10749
+        },
+        "unknown": {
+          "mae": 9.16199290780142,
+          "n": 423
+        }
+      },
+      "film_unseen_in_train": {
+        "False": {
+          "mae": 10.971565258563901,
+          "n": 4048
+        },
+        "True": {
+          "mae": 8.494675840805577,
+          "n": 18077
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "v1_vs_baseline_e": {
+      "gain": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "ci": 0.95,
+      "n_boot": 2000,
+      "n_dates": 35,
+      "seed": 42,
+      "mae_model": 8.94784864817668,
+      "mae_base": 8.94784864817668
+    },
+    "v1_vs_cinema_median": {
+      "gain": 0.287462937622348,
+      "ci_low": 0.2193207955392098,
+      "ci_high": 0.34654187313512047,
+      "ci": 0.95,
+      "n_boot": 2000,
+      "n_dates": 35,
+      "seed": 42,
+      "mae_model": 8.94784864817668,
+      "mae_base": 12.557730847457627
+    }
+  },
+  "shuffled_target_control": {
+    "config": "lag_baseline",
+    "mae_holdout": 8.94784864817668,
+    "direct_counterpart": {
+      "config": "lightgbm",
+      "mae_holdout": 15.447987664125225
+    }
+  },
+  "gate": {
+    "clauses": {
+      "mae_le_required": false,
+      "bootstrap_ci_low_gt_0": false,
+      "cold_film_not_worse_than_baseline_e": true,
+      "shuffled_target_ge_0.95x_global_median": false
+    },
+    "values": {
+      "mae_model": 8.94784864817668,
+      "required_mae": 8.5,
+      "bootstrap_ci_low": 0.0,
+      "cold_film_mae_model": 11.757860920324786,
+      "cold_film_mae_baseline_e": 11.757860920324786,
+      "shuffled_target_mae": 8.94784864817668,
+      "shuffled_threshold": 14.628322418079094
+    },
+    "gate_passed": false,
+    "stretch_goal_met": false,
+    "stretch_mae": 8.05
+  },
+  "artifact_location": {
+    "artifact_location": "file:D:/riya_project/Show_time_prediction/mlartifacts",
+    "artifact_location_is_relative": false
+  },
+  "data_sha256": "5774a749e9130bfa58a22c6cf0f6acfcbeabcd18ec42ba41a63aa2ede7f71abb",
+  "rows": {
+    "n_train_rows": 105456,
+    "n_later_rows": 14660,
+    "n_holdout_rows": 22125
+  },
+  "runtime_seconds": 1606.9
+}

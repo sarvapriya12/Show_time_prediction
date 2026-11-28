@@ -227,3 +227,24 @@ contract:
     target_max_pct: 100.0
     # spelling_variants: text columns that are not categories.
     ignore_text_columns: [date]
+
+# ---------------------------------------------------------------------------
+# P5 training (python -m showtime.train). Selection uses ONLY rolling-origin CV on the train split (contract.cv);
+# the holdout is scored once at the end. Search space and fixed settings live here, code only reads them.
+train:
+  n_jobs: 8                      # LightGBM threads (same value for every run)
+  ablation_drop: [planned_shows] # columns removed in the "without planned_shows" candidates
+  lightgbm:
+    fixed: {bagging_freq: 1}     # objective l1, NaN-native, deterministic are set in estimators.make_lightgbm
+    space:                       # Optuna TPE (seed = top-level seed, trials = contract.optuna_trials)
+      n_estimators: {type: int, low: 200, high: 1200}
+      learning_rate: {type: float, low: 0.01, high: 0.15, log: true}
+      num_leaves: {type: int, low: 15, high: 127}
+      min_child_samples: {type: int, low: 20, high: 200}
+      feature_fraction: {type: float, low: 0.5, high: 1.0}
+      bagging_fraction: {type: float, low: 0.5, high: 1.0}
+      lambda_l2: {type: float, low: 0.001, high: 10.0, log: true}
+  hist_gb: {max_iter: 400, learning_rate: 0.05, max_leaf_nodes: 31, min_samples_leaf: 40, l2_regularization: 1.0}
+  ridge: {alphas: [1.0, 10.0, 100.0]}
+  permutation: {n_repeats: 3, max_rows: 20000}     # importance on the last CV validation fold
+  reports: {evaluation: reports/evaluation.json, model_selection: reports/model_selection.json}

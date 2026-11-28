@@ -36,3 +36,23 @@ stages:
     metrics:
       - reports/features_report.json:
           cache: false
+  train:
+    cmd: python -m showtime.train --reset
+    deps:
+      - data/processed/features.parquet
+      - data/raw/cinema_tickets.parquet
+      - src/showtime/features.py
+      - src/showtime/estimators.py
+      - src/showtime/baselines.py
+      - src/showtime/evaluate.py
+      - src/showtime/tune.py
+      - src/showtime/tracking.py
+      - src/showtime/train.py
+    params:
+      - train
+      - contract
+    outs:
+      - models/model.joblib
+    metrics:
+      - reports/evaluation.json:
+          cache: false
