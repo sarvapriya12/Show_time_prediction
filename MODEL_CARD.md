@@ -286,6 +286,10 @@ The CI clause alone would not have blocked it; the 10% clause did.
 - **PSI blind spots and a small check set** (section 9 and 11).
 - **Not the Dehradun data.** The client brief names Dehradun; the data is an OpenML set with no stated country.
 - The `mlartifacts/` store records an absolute path on the author's machine. Use `models/model.joblib`.
+- **v3 candidate limitations** (section 15): intervals under-cover on shifted months (holdout 74.1% at nominal 80%, 84.8% at
+  nominal 90%; the 60-100 actual bin only 33% and 49%). Busy shows (actual 60-100%) are under-predicted by the v3 point model
+  (holdout bias -29.5 points, MAE 30.29 vs 24.11 for v1). `cold_film` regresses on the holdout (MAE 12.94 vs 11.76 for v1),
+  although CV says it improves.
 
 ## 13. Ethics and licence
 
@@ -308,3 +312,55 @@ The CI clause alone would not have blocked it; the 10% clause did.
 5. Rebuild the image (`docker build -t mp307-api:1.0 .`), run `pytest`, and roll out with `kubectl apply -f k8s/`.
 6. Any change to the cutoff, splits, gate or promotion threshold is a change to `params.yaml` `contract:` and
    needs a new evaluation. The holdout must not be used to tune again: it has already been read once.
+
+## 15. v3 candidate (not the champion)
+
+Full report: [V3_REPORT.md](V3_REPORT.md). Protocol: [V3_PROTOCOL.md](V3_PROTOCOL.md). Model file
+`models/model_v3.joblib` (point model, hit classifier, conformal quantiles). MLflow version 3 (tag `stage=v3`), no alias.
+**v3 is a candidate. `@champion` stays on version 1 (the rule). v3 is not deployed, and the API serves v1 only.**
+
+**Design.** Richer history features (G1), film lifecycle features (G2), a cold-start hierarchical prior anchor (G4), a
+LightGBM l1 residual point model on that anchor, a separate busy hit classifier (busy = actual >= 46.79, the train 85th
+percentile), decision metrics (change 13), and Mondrian split-conformal intervals (change 14). Every v3 choice was made on
+rolling CV (4 folds, June to September 2018, 7-day embargo). The holdout is a **second look**: it was already scored for v1 and v2.
+
+**CV (mean of 4 folds, MAE).**
+
+| Candidate | Mean CV MAE | cold_film | warm_film_cold_pair | warm_pair | actual 60-100 |
+|---|---|---|---|---|---|
+| v1 rule (reference) | 7.9225 | 9.7237 | 7.8837 | 7.7510 | 20.8371 |
+| control (G0, chain, v2 settings) | 7.7994 | 9.2480 | 7.5200 | 7.7153 | 22.9452 |
+| **v3_all (point model)** | **7.2304** | 9.4270 | 6.5627 | 7.1952 | 28.8729 |
+
+Fold MAEs for v3_all: June 7.1656, July 8.3214, August 7.4180, September 6.0164 (v1: 7.8283, 7.8845, 8.2754, 7.7016). The
+July fold is worse than v1. The per-candidate table is in V3_REPORT.md section 3.
+
+**Ablation (leave one group out).** G1 helped by 0.0955 MAE, G2 by 0.0329 (marginal), G4 by 0.5636 (the most). The G4 ablation
+also reverts the anchor to the chain, so the G4 number mixes the group with the anchor change.
+
+**Gate (rolling CV only, `reports/v3_gate.json`).** All four pre-registered clauses pass: (a) 7.2304 <= 7.6848;
+(b) bootstrap CI low +0.0413 (relative gain 0.0785, 118 dates); (c) busy recall@top10% 0.4715 vs 0.4563; (d) cold_film 9.4270 <= 9.7237.
+The literal verdict is `promote`.
+
+**Decision metrics, pooled CV (n = 71,221).** Busy AUC: v1 0.9241, v3 point 0.9293, hit probability 0.9298. Busy precision /
+recall at top 10%: v1 0.4302 / 0.4563, v3 point 0.4488 / 0.4760, hit probability 0.4446 / 0.4715. Spearman overall: v1 0.7599,
+v3 point 0.7802, hit probability 0.7299. Within-cinema Spearman: v1 0.5143, v3 point 0.5293, hit probability 0.4210.
+Bias by actual bin (v1 / v3 point): 60-100 bin -16.10 / -28.37; 0-10 bin +2.95 / +2.12.
+
+**Holdout second look (n = 22,125, 35 dates).** Overall MAE v1 8.9478, v3 8.6908. Relative gain 0.0287 (2.9%, 0.26 MAE
+points), bootstrap 95% CI of the relative gain [-0.0111, 0.0715], which includes zero. By segment: cold_film 11.7579 (v1) vs 12.9440 (v3), warm_film_cold_pair 8.9123 vs 8.4328,
+warm_pair 8.6014 vs 8.2027. By actual bin: 60-100 24.1075 (v1) vs 30.2914 (v3); 0-10 3.9633 vs 3.3192. Decision metrics:
+busy AUC 0.9075 (v1), 0.9107 (v3 point), 0.9310 (hit probability); busy recall@top10% 0.4008, 0.4093, 0.4120.
+
+**Intervals (holdout second look, calibrated on September, n = 14,660).** Nominal 80%: overall coverage 0.7407, mean width
+20.37. Nominal 90%: 0.8481, width 27.91. By segment at 80%: cold_film 0.6678, warm_film_cold_pair 0.6974, warm_pair 0.7576.
+By actual bin at 80%: 0-10 0.8561, 10-30 0.7057, 30-60 0.6369, 60-100 0.3328. At 90% the 60-100 bin is 0.4908. The intervals
+**under-cover** on the holdout, and the busy bin most of all.
+
+**Limitations.** Holdout gain small and not clearly positive. Busy shows under-predicted (point model is a median model).
+Intervals under-cover on shifted months. cold_film is worse on the holdout. The API does not serve v3.
+
+**Decision and deviation.** The pre-registered rule gave `promote`. The group did **not** promote v3. Reasons: the weak holdout
+second look (CI includes zero), busy shows predicted worse, cold_film worse on the holdout, under-covering intervals, and the
+need to keep the graded v1 vs v2 decision logic (decision `keep`, champion = version 1) consistent. This deviation from the
+pre-registered verdict is deliberate and stated in V3_REPORT.md section 9. Nothing was re-tuned or re-run after the holdout was read.

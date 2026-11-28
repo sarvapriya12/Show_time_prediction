@@ -138,6 +138,67 @@ Likely questions:
    Point out: the gate's reference `contract.gate.baseline_mae` (8.944) was set for horizon 7, so the numbers change.
    Only do this on a scratch copy or a branch: the run rewrites `mlflow.db`, `models/model.joblib` and `reports/*.json`. Revert with `git checkout`.
 
+## v3 improvement (candidate, not the champion)
+
+Sources: `V3_PROTOCOL.md`, `V3_REPORT.md`, `reports/v3_*.json`, `params.yaml` (`v3:`, `v3_train:`). v3 is registered as
+version 3 (tag `stage=v3`). `@champion` stays on version 1. The gate passed on CV and the group still did not promote.
+
+Likely questions:
+- **Why pre-register a protocol?** The rules (changes, folds, gate clauses) were written before any v3 code or result, so the
+  gate cannot be bent to fit the numbers. Deviations must be stated, not hidden (V3_PROTOCOL.md, honesty rules).
+- **Why is the holdout called a "second look"?** It was already scored for v1 and v2 before v3 existed. It is no longer a fresh
+  test, so v3 holdout numbers inform the decision but do not form the gate. All v3 decisions used rolling CV on train plus September only.
+- **What is rolling-origin CV with an embargo, and why 4 folds?** Each fold trains on the earlier months only and validates on
+  the next month (June, July, August, September 2018). Training rows stop 7 days before validation starts, the same lag as the
+  horizon, so no label leaks across the boundary. Four folds give four validation months, and the last fold is September.
+- **What does the hierarchical (empirical-Bayes) prior do?** It shrinks a sparse level toward a denser one. The film level is
+  pulled to the cinema level with weight K_FILM = 20 pseudo-rows, and the pair level to the film level with K_PAIR = 3. A group
+  with no rows takes the level above it, and GLOBAL_PRIOR = 21.165 is the last resort. In CV it helps the warm segments
+  (warm_pair 7.20 vs 7.73 without G4). It does not help cold_film: CV cold_film is 9.43 with G4 and 8.94 without it.
+- **What does an ablation tell you?** Which group is needed. Dropping one group and re-running CV with the same settings shows
+  its MAE effect: G1 0.0955, G2 0.0329 (marginal), G4 0.5636 (most). Caveat: the G4 ablation also reverts the anchor to the
+  chain, so G4 and the anchor are confounded.
+- **What are conformal prediction and Mondrian groups, and why did coverage drop on the holdout?** Split conformal takes the
+  quantile of the absolute residuals on a calibration set (September) as the interval half-width. Mondrian means a separate
+  quantile per group: `hist_segment` x predicted-level tercile. Coverage fell on the holdout (74.1% at nominal 80%, 84.8% at
+  nominal 90%) because the intervals are centred on predictions that are biased in the busy bin (bias -29.5 points), and the
+  calibration month is not the holdout month. The 60-100 bin covers only 33% at 80%.
+- **What do busy AUC and precision/recall@top10% mean?** Busy = actual >= 46.79. Busy AUC is the chance that a random busy
+  row scores above a random non-busy row. Precision@top10% is the share of the rows ranked in each day's top 10% that are busy.
+  Recall@top10% is the share of all busy rows caught by that top 10%. Pooled CV, hit probability: AUC 0.9298, precision 0.4446,
+  recall 0.4715. The v1 rule's recall is 0.4563.
+- **Why does an L1 (median) model under-predict busy shows?** L1 loss fits the conditional median. Busy shows are the rare high
+  tail (6,763 of 71,221 CV rows), so the median sits below them. The v3 point model's bias in the 60-100 bin is -28.37 in CV and
+  -29.50 on the holdout. The hit classifier is there to address this, but it is not a point forecast.
+- **Why was v3 NOT promoted even though the gate passed?** The gate passed on CV (all four clauses), but the holdout second look
+  is weak: the overall relative gain 0.0287 (2.9%) has a CI of [-0.0111, 0.0715], busy shows are worse (30.29 vs 24.11), cold_film is worse
+  (12.94 vs 11.76), and intervals under-cover. Also v1 vs v2 decision logic must stay consistent (decision `keep`, champion = 1).
+  This is a deliberate, stated deviation from the pre-registered "promote" verdict.
+- **How would you promote it later?** Fix the busy-show under-prediction. Recalibrate the intervals on more months. Evaluate on a
+  fresh period under a new pre-registered protocol. Serve it through the API (its fields are not wired yet). Then move
+  `@champion` with a new decision record. Do not reuse the current holdout (it has been read).
+- **What is the API-parity constraint, and why does it exist?** Every new feature must come from the cinema's rows, the film's
+  rows or the (film, cinema) pair's rows. The API loads only those rows (`history_for_query`), so online features equal offline
+  features. Using another film at another cinema, or a global aggregate, would cause train/serve skew. T_HIT and GLOBAL_PRIOR
+  are fitted constants from params (features_v3.py docstring).
+
+**Live exercise 1: change the promotion threshold (no pipeline re-run).** Key: `v3_train.promotion.min_gain` in `params.yaml`
+(currently 0.03). The gate verdict is written once to `reports/v3_gate.json`, and `train_v3` now returns `already_scored`, so
+editing the file and re-running the pipeline changes nothing. Show the rule with the saved values instead:
+
+```bash
+PYTHONPATH=src python -c "import json,yaml; from showtime.train_v3 import gate_v3 as g; v=json.load(open('reports/v3_gate.json'))['values']; m=yaml.safe_load(open('params.yaml'))['v3_train']['promotion']['min_gain']; r=g(v['cv_mae_v3'],v['cv_mae_v1_rule'],v['bootstrap_ci_low'],v['busy_recall_top10_v3_hit_prob'],v['busy_recall_top10_v1_rule'],v['cold_film_cv_mae_v3'],v['cold_film_cv_mae_v1_rule'],m); print(m, r['champion_verdict'], r['clauses'])"
+```
+
+Expected at 0.03: `promote`. Set it to 0.10 in `params.yaml` and run again: `keep`, with clause (a) False (the bar becomes 0.90 x 7.9225 = 7.1302, and 7.2304 is above it). Break-even is about 0.087 (1 - 7.2304/7.9225). Revert to 0.03. The command never writes the gate file.
+
+**Live exercise 2: change the cold-start shrinkage weight.** Key: `v3.K_FILM` in `params.yaml` (uppercase, under `v3:`; currently 20).
+Effect: the film level is pulled harder or softer toward the cinema level in `hier_prior`. Run this in a scratch copy of the repo only.
+In the copy: change `K_FILM` to 40, run `python -m showtime.make_features_v3`, and read the `constants` block of
+`reports/features_v3_report.json`. Expected: `K_FILM` is 40, and `g0_max_abs_diff_vs_stored` stays 0.0. Do **not** run `train_v3`
+to see the CV effect: the holdout marker exists, so it would not run, and re-tuning on this repo after the holdout was read is what
+V3_PROTOCOL.md forbids. Any CV comparison of K_FILM values is a new experiment with a new protocol. Discard the scratch copy.
+
 ## Two-minute script (speak it, one page)
 
 "We are group G115, problem MP307, cinema occupancy. Owners plan shows a week ahead, so we forecast occupancy percent
