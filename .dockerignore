@@ -1,5 +1,5 @@
 # Build context exclusions. Keep this file small and explicit.
-# NOT excluded on purpose: src/, app/, models/ (the shipped model artifacts:
+# NOT excluded on purpose: src/, app/, params.yaml, models/ (the shipped model artifacts:
 # models/*.joblib, models/*.parquet, models/*.json) and requirements.txt.
 
 # VCS, CI and local environments

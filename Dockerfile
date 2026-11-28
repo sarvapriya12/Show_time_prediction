@@ -6,6 +6,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# LightGBM (the shipped model's library) needs the OpenMP runtime, which python:3.12-slim does not include
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 # dependencies first, so this layer is cached until requirements.txt changes
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -16,6 +21,7 @@ RUN groupadd --system --gid 10001 appuser \
 
 COPY src ./src
 COPY app ./app
+COPY params.yaml ./params.yaml
 COPY models ./models
 
 RUN chown -R appuser:appuser /app

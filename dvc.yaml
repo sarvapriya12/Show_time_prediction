@@ -1,12 +1,6 @@
+# The raw parquet is tracked by data/raw/cinema_tickets.parquet.dvc (dvc pull / dvc checkout fetch it), so there is no
+# ingest stage. Re-creating it from OpenML stays available as: python -m showtime.ingest
 stages:
-  ingest:
-    cmd: python -m showtime.ingest
-    deps:
-      - src/showtime/ingest.py
-    params:
-      - ingest
-    outs:
-      - data/raw/cinema_tickets.parquet
   clean:
     cmd: python -m showtime.clean_data
     deps:
