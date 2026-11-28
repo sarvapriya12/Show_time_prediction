@@ -1,0 +1,1831 @@
+{
+ "source": {
+  "rows": 142524,
+  "clean_rows": 142295,
+  "clean_definition": "drop exact duplicate rows, drop rows with missing occu_perc; nothing clipped",
+  "missing_cells": {
+   "occu_perc": 125,
+   "capacity": 125
+  }
+ },
+ "horizon_days": 7,
+ "grain": {
+  "rows": 142524,
+  "distinct_films": 48,
+  "distinct_cinemas": 246,
+  "distinct_dates": 234,
+  "date_min": "2018-02-21",
+  "date_max": "2018-11-04",
+  "key": [
+   "film_code",
+   "cinema_code",
+   "date"
+  ],
+  "exact_duplicate_extra_rows": 106,
+  "key_duplicate_extra_rows": 106,
+  "key_duplicate_extra_rows_after_dropping_exact_dups": 0,
+  "key_is_unique_after_dedup": true,
+  "rows_per_cinema_date": {
+   "min": 1,
+   "median": 2.0,
+   "max": 16,
+   "n_groups": 44885,
+   "share_groups_with_gt1_row": 0.7711
+  },
+  "rows_per_film_date": {
+   "min": 1,
+   "median": 21.0,
+   "max": 180,
+   "n_groups": 3775
+  },
+  "rows_per_date": {
+   "min": 1,
+   "median": 642.0,
+   "max": 790
+  },
+  "calendar_days_between_min_max": 257,
+  "missing_calendar_days": 23,
+  "missing_calendar_days_list": [
+   "2018-02-22",
+   "2018-02-24",
+   "2018-02-25",
+   "2018-02-26",
+   "2018-02-27",
+   "2018-02-28",
+   "2018-03-01",
+   "2018-03-02",
+   "2018-03-03",
+   "2018-03-04",
+   "2018-03-05",
+   "2018-03-06",
+   "2018-03-07",
+   "2018-03-08",
+   "2018-03-09",
+   "2018-03-10",
+   "2018-03-11",
+   "2018-03-12",
+   "2018-03-13",
+   "2018-06-04",
+   "2018-06-06",
+   "2018-09-19",
+   "2018-09-20"
+  ],
+  "films_per_cinema_date_max": 16
+ },
+ "calendar": {
+  "month_mismatch": 0,
+  "quarter_mismatch": 0,
+  "day_vs_day_of_month_mismatch": 0,
+  "day_vs_day_of_week_mismatch_mon0": 138174,
+  "day_min": 1,
+  "day_max": 31,
+  "day_meaning": "day of month",
+  "month_quarter_day_derivable_from_date": true,
+  "rows_by_day_of_week_mon0": {
+   "4": 21644,
+   "3": 21404,
+   "5": 20780,
+   "1": 20370,
+   "6": 20005,
+   "2": 20004,
+   "0": 18317
+  }
+ },
+ "show_time": {
+  "value_counts": {
+   "1": 23699,
+   "2": 28451,
+   "3": 28757,
+   "4": 19685,
+   "5": 7873,
+   "6": 14541,
+   "7": 5819,
+   "8": 4997,
+   "9": 1129,
+   "10": 1893,
+   "11": 428,
+   "12": 2167,
+   "13": 325,
+   "14": 1298,
+   "15": 158,
+   "16": 412,
+   "17": 86,
+   "18": 122,
+   "19": 39,
+   "20": 62,
+   "21": 31,
+   "22": 45,
+   "23": 15,
+   "24": 48,
+   "25": 19,
+   "26": 31,
+   "27": 16,
+   "28": 24,
+   "29": 10,
+   "30": 18,
+   "31": 10,
+   "32": 10,
+   "33": 10,
+   "34": 7,
+   "35": 6,
+   "36": 15,
+   "37": 3,
+   "38": 5,
+   "39": 2,
+   "40": 7,
+   "41": 1,
+   "42": 3,
+   "43": 1,
+   "44": 8,
+   "45": 1,
+   "46": 2,
+   "47": 1,
+   "48": 2,
+   "50": 1,
+   "52": 1,
+   "60": 1
+  },
+  "min": 1,
+  "max": 60,
+  "share_rows_show_time_le_8": 0.9405,
+  "quantiles": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "0.25": 2.0,
+   "0.5": 3.0,
+   "0.75": 5.0,
+   "0.95": 10.0,
+   "0.99": 14.0
+  },
+  "spearman_with": {
+   "tickets_sold": 0.4641,
+   "capacity": 0.6963,
+   "occu_perc": 0.0115
+  },
+  "pearson_with": {
+   "tickets_sold": 0.5225,
+   "capacity": 0.6817,
+   "occu_perc": 0.0556
+  },
+  "median_cv_of_capacity_within_cinema": 0.4446,
+  "median_cv_of_capacity_per_show_within_cinema": 0.0199,
+  "share_cinemas_capacity_per_show_cv_lt_5pct": 0.5679,
+  "share_rows_capacity_eq_cinema_seats_x_show_time_within_2pct": 0.5724,
+  "median_tickets_per_show_by_show_time_1_to_8": {
+   "1": 19.0,
+   "2": 15.5,
+   "3": 15.33,
+   "4": 17.75,
+   "5": 22.4,
+   "6": 14.67,
+   "7": 23.57,
+   "8": 18.75
+  },
+  "median_tickets_sold_by_show_time_1_to_8": {
+   "1": 19.0,
+   "2": 31.0,
+   "3": 46.0,
+   "4": 71.0,
+   "5": 112.0,
+   "6": 88.0,
+   "7": 165.0,
+   "8": 150.0
+  },
+  "median_occu_by_show_time_1_to_8": {
+   "1": 10.65,
+   "2": 8.67,
+   "3": 10.85,
+   "4": 11.59,
+   "5": 14.35,
+   "6": 7.42,
+   "7": 12.25,
+   "8": 11.91
+  },
+  "within_cinema_spearman_show_time_tickets_sold_median": 0.3766,
+  "within_cinema_share_positive": 0.9412,
+  "show_time_conclusion": "show_time is a COUNT of showings that day for that film x cinema, not a time-of-day slot. Evidence: values run 1..60 as integers (only 94% of rows <= 8); capacity is the sum of the seats of the shows (about seats-per-show x show_time): median within-cinema CV of capacity is 0.4446 but of capacity/show_time only 0.0199 (57% of cinemas have CV < 5%); 57% of rows have capacity within 2% of cinema_seats_per_show x show_time (the rest mix halls of different sizes); Spearman(show_time, capacity)=0.6963 and Spearman(show_time, tickets_sold)=0.4641 (volume scales with the number of shows) while Spearman(show_time, occu_perc)=0.0115 (occupancy ~ independent of it); median tickets per show is roughly flat ({'1': 19.0, '2': 15.5, '3': 15.33, '4': 17.75, '5': 22.4, '6': 14.67, '7': 23.57, '8': 18.75}). Within a cinema the median Spearman(show_time, tickets_sold) is 0.3766."
+ },
+ "leaks": {
+  "total_sales_eq_tickets_x_price_tol1": 1.0,
+  "total_sales_eq_tickets_x_price_exact": 0.9397,
+  "ticket_price_eq_total_sales_over_tickets_rel_1e6": 1.0,
+  "ticket_price_is_integer_share": 0.7423,
+  "ticket_use_eq_tickets_sold": 0.957,
+  "ticket_use_eq_tickets_sold_minus_tickets_out": 1.0,
+  "tickets_out": {
+   "share_zero": 0.957,
+   "share_positive": 0.043,
+   "max": 311,
+   "rows_tickets_out_gt_tickets_sold": 61,
+   "rows_ticket_use_negative": 61,
+   "rows_ticket_use_zero": 26,
+   "spearman_with_tickets_sold": 0.1249,
+   "median_tickets_out_when_positive": 2.0
+  },
+  "tickets_out_meaning": "ticket_use = tickets_sold - tickets_out in 100.00% of rows: tickets_out are cancelled/returned tickets (gross sold minus returned = used); ticket_use is net tickets and can be negative when returns exceed that day's sales.",
+  "capacity_vs_tickets_sold_x100_over_occu": {
+   "n": 142345,
+   "share_within_rel_tol": 1.0,
+   "share_within_abs_tol": 1.0,
+   "max_abs_diff": 0.0,
+   "rel_tol": 0.01,
+   "abs_tol": 0.01
+  },
+  "capacity_vs_ticket_use_x100_over_occu": {
+   "n": 142345,
+   "share_within_rel_tol": 0.9699,
+   "share_within_abs_tol": 0.9571,
+   "max_abs_diff": 42000.0,
+   "rel_tol": 0.01,
+   "abs_tol": 0.01
+  },
+  "capacity_per_cinema": {
+   "n_cinemas": 244,
+   "nunique_capacity_per_cinema": {
+    "min": 1,
+    "median": 183.0,
+    "max": 1933
+   },
+   "share_cinemas_with_exactly_1_capacity_value": 0.0082,
+   "cv_within_cinema": {
+    "median": 0.4446,
+    "p90": 0.8924
+   },
+   "negative_capacity_rows": 54,
+   "zero_capacity_rows": 0
+  },
+  "seats_per_show_estimate": {
+   "definition": "per cinema: mode of round(capacity/show_time) over rows with occu_perc>=5",
+   "n_cinemas": 241,
+   "quantiles_across_cinemas": {
+    "0.01": 27.6,
+    "0.05": 51.0,
+    "0.25": 110.0,
+    "0.5": 195.0,
+    "0.75": 307.0,
+    "0.95": 502.0,
+    "0.99": 638.6
+   },
+   "share_rows_within_2pct_of_cinema_estimate": 0.5303,
+   "share_rows_within_10pct_of_cinema_estimate": 0.6023,
+   "share_rows_within_25pct_of_cinema_estimate": 0.6757,
+   "share_cinemas_ge_95pct_rows_match": 0.5726,
+   "share_cinemas_lt_50pct_rows_match_multi_hall": 0.2531,
+   "share_rows_within_2pct_of_cinema_x_film_estimate": 0.7096,
+   "temporal_stability_first_half_to_second_half": {
+    "cutoff_date": "2018-07-08",
+    "share_late_rows_within_2pct_of_early_estimate": 0.5059,
+    "share_late_rows_with_a_cinema_estimate": 0.9829,
+    "median_abs_pct_error": 0.0141
+   }
+  },
+  "abs_corr_with_occu_perc": {
+   "tickets_sold": {
+    "pearson": 0.4937,
+    "spearman": 0.7408
+   },
+   "tickets_out": {
+    "pearson": 0.0444,
+    "spearman": 0.117
+   },
+   "ticket_use": {
+    "pearson": 0.4936,
+    "spearman": 0.7404
+   },
+   "total_sales": {
+    "pearson": 0.4143,
+    "spearman": 0.7247
+   },
+   "capacity": {
+    "pearson": 0.1411,
+    "spearman": 0.2293
+   },
+   "ticket_price": {
+    "pearson": 0.0844,
+    "spearman": 0.1008
+   },
+   "show_time": {
+    "pearson": 0.0556,
+    "spearman": 0.0115
+   }
+  },
+  "occu_reconstructed_from_tickets_and_seats_per_show": {
+   "mae_vs_occu_perc": 15.4862,
+   "share_rows_abs_error_lt_2pct_points": 0.6039,
+   "note": "same-day tickets_sold*100/(cinema seats_per_show x show_time) only approximates the target (halls of different sizes), but tickets_sold itself is the numerator: post-event"
+  },
+  "leak_list": [
+   "tickets_sold",
+   "tickets_out",
+   "ticket_use",
+   "total_sales",
+   "capacity",
+   "ticket_price"
+  ],
+  "leak_list_reasons": {
+   "tickets_sold": "numerator of the target (occu_perc = tickets_sold*100/capacity); known only after the shows",
+   "ticket_use": "= tickets_sold - tickets_out; post-event",
+   "tickets_out": "returned tickets, post-event",
+   "total_sales": "= tickets_sold x ticket_price; post-event",
+   "capacity": "equals tickets_sold*100/occu_perc to rounding, i.e. derived from the target; use cinema seats_per_show x planned show_time instead",
+   "ticket_price": "= total_sales/tickets_sold exactly (average realised price per day); post-event aggregate. A lagged per-cinema median price (>=7 days old) is safe."
+  },
+  "capacity_conclusion": "capacity is derived from the target: capacity = tickets_sold*100/occu_perc to within 0.01 absolute in 100.00% of rows (100.00% within 1% relative), so it must not be a feature. It varies per row (median 183 distinct values per cinema; median within-cinema CV 0.4446) because it is (seats per show) x show_time plus rounding noise. A per-cinema seats_per_show CAN be estimated from past data (mode of round(capacity/show_time)): 53.0% of rows are within 2% of it, 60.2% within 10%, 67.6% within 25% (the rest are shows in other halls of the same cinema: 25.3% of cinemas have <50% rows matching the mode; per cinema x film the 2% match rises to 71.0%). Over time the estimate is stable: median abs error of the second-half rows vs the first-half estimate is 1.4% (hall sizes do not drift; the variation is the hall mix). So per-cinema seats_per_show is a usable but approximate lagged feature."
+ },
+ "target": {
+  "missing": 125,
+  "min": 0.0,
+  "max": 147.5,
+  "mean": 19.966,
+  "std": 22.6534,
+  "quantiles": {
+   "0.01": 0.33,
+   "0.05": 0.94,
+   "0.25": 3.75,
+   "0.5": 10.35,
+   "0.75": 28.21,
+   "0.95": 71.09,
+   "0.99": 94.5708
+  },
+  "count_gt_100": 164,
+  "count_eq_0": 54,
+  "count_lt_0": 0,
+  "share_gt_100": 0.001151,
+  "missing_rows": {
+   "n": 125,
+   "capacity_also_missing": 125,
+   "same_rows_as_missing_capacity": true,
+   "tickets_sold_min": 1,
+   "tickets_sold_median": 26.0,
+   "share_tickets_sold_eq_0": 0.0,
+   "n_cinemas": 14,
+   "n_films": 21,
+   "top_cinemas": {
+    "81": 45,
+    "543": 27,
+    "470": 12,
+    "181": 8,
+    "488": 8
+   },
+   "rows_by_month": {
+    "3": 27,
+    "4": 27,
+    "10": 19,
+    "5": 14,
+    "8": 14,
+    "9": 13,
+    "11": 10,
+    "7": 1
+   },
+   "share_of_rows_by_month_overall": {
+    "2": 0.0,
+    "3": 0.0561,
+    "4": 0.1285,
+    "5": 0.1597,
+    "6": 0.1207,
+    "7": 0.1379,
+    "8": 0.1384,
+    "9": 0.103,
+    "10": 0.1407,
+    "11": 0.0151
+   },
+   "date_min": "2018-03-21",
+   "date_max": "2018-11-02"
+  },
+  "tickets_sold_eq_0_rows": 0,
+  "tickets_sold_min": 1,
+  "rows_occu_eq_0": {
+   "n": 54,
+   "tickets_sold_median": 31.0,
+   "capacity_values": {
+    "-2.0": 54
+   },
+   "share_with_tickets_sold_gt_0": 1.0,
+   "note": "occu_perc == 0 with tickets_sold > 0 is contradictory (capacity = -2 sentinel): data errors"
+  },
+  "over_100": {
+   "n": 164,
+   "share_of_clean": 0.001153,
+   "quantiles_of_values": {
+    "0.25": 100.87,
+    "0.5": 103.925,
+    "0.75": 106.67,
+    "0.9": 112.932,
+    "0.99": 133.791
+   },
+   "max": 147.5,
+   "share_le_110": 0.878,
+   "share_gt_120": 0.0366,
+   "n_cinemas": 16,
+   "n_films": 23,
+   "top_cinemas": {
+    "456": {
+     "rows_over_100": 31,
+     "rows": 760,
+     "median_occu": 32.31
+    },
+    "307": {
+     "rows_over_100": 30,
+     "rows": 524,
+     "median_occu": 26.84
+    },
+    "430": {
+     "rows_over_100": 17,
+     "rows": 679,
+     "median_occu": 30.56
+    },
+    "414": {
+     "rows_over_100": 15,
+     "rows": 576,
+     "median_occu": 12.5
+    },
+    "72": {
+     "rows_over_100": 14,
+     "rows": 1460,
+     "median_occu": 11.96
+    },
+    "427": {
+     "rows_over_100": 11,
+     "rows": 297,
+     "median_occu": 6.25
+    },
+    "180": {
+     "rows_over_100": 9,
+     "rows": 625,
+     "median_occu": 14.07
+    },
+    "35": {
+     "rows_over_100": 9,
+     "rows": 704,
+     "median_occu": 42.725
+    }
+   },
+   "share_of_over_rows_in_top3_cinemas": 0.4756,
+   "rows_by_month": {
+    "4": 41,
+    "5": 39,
+    "10": 31,
+    "8": 26,
+    "7": 11,
+    "3": 8,
+    "9": 6,
+    "6": 1,
+    "11": 1
+   },
+   "rows_by_film_top5": {
+    "1554": 30,
+    "1482": 24,
+    "1481": 21,
+    "1483": 17,
+    "1484": 15
+   },
+   "median_show_time": 2.0,
+   "median_tickets_sold": 223.5,
+   "median_capacity": 210.4454,
+   "tickets_sold_over_estimated_seats_median": 1.059,
+   "mean_excess_above_100_pct_points": 5.3352,
+   "mae_change_if_clipped_to_100_over_all_clean_rows": 0.006149
+  },
+  "over_100_assessment": "164 clean rows (0.115%) exceed 100; 88% are <=110 and the maximum is 147.5; they come from 16 cinemas (top 3 cinemas hold 48%), and tickets_sold exceeds seats_per_show x show_time by a median factor 1.059: genuine small over-sales (standing/extra seats, estimated seat count slightly low) in a few cinemas rather than random typos; clipping to 100 changes the target by only 0.006149 pct points on average."
+ },
+ "price": {
+  "min": 483.871,
+  "max": 700000.0,
+  "mean": 81239.0005,
+  "quantiles": {
+   "0.01": 25000.0,
+   "0.05": 35000.0,
+   "0.25": 60000.0,
+   "0.5": 79448.2667,
+   "0.75": 100000.0,
+   "0.95": 150000.0,
+   "0.99": 150000.0
+  },
+  "top15_values": {
+   "80000.0": 20294,
+   "60000.0": 14178,
+   "70000.0": 12511,
+   "50000.0": 12224,
+   "100000.0": 11287,
+   "150000.0": 8904,
+   "120000.0": 8007,
+   "40000.0": 6349,
+   "30000.0": 3583,
+   "35000.0": 1707,
+   "25000.0": 974,
+   "20000.0": 486,
+   "90000.0": 448,
+   "75000.0": 147,
+   "66667.0": 109
+  },
+  "zero_or_negative": 0,
+  "n_cinemas": 244,
+  "median_of_cinema_medians": 70000.0,
+  "cinema_median_price_min": 17859.7384,
+  "cinema_median_price_max": 150000.0,
+  "ratio_max_over_min_of_cinema_medians": 8.3988,
+  "cinemas_with_median_off_by": {
+   "median_ratio_ge_3x": 3,
+   "median_ratio_ge_5x": 0,
+   "median_ratio_ge_10x": 0,
+   "median_ratio_ge_100x": 0,
+   "median_ratio_ge_1000x": 0
+  },
+  "cinemas_with_max_over_min_price_gt_10": 14,
+  "cinemas_with_max_over_min_price_gt_100": 1,
+  "max_over_min_quantiles_across_cinemas": {
+   "0.5": 2.1997,
+   "0.9": 5.6584,
+   "0.99": 45.5617,
+   "1.0": 165.3333
+  },
+  "worst_cinemas_by_max_over_min": {
+   "55": {
+    "min": 483.871,
+    "median": 17859.7384,
+    "max": 80000.0,
+    "rows": 360
+   },
+   "473": {
+    "min": 7547.1698,
+    "median": 40000.0,
+    "max": 500000.0,
+    "rows": 177
+   },
+   "285": {
+    "min": 2061.8557,
+    "median": 100000.0,
+    "max": 100000.0,
+    "rows": 625
+   },
+   "518": {
+    "min": 12000.0,
+    "median": 76227.9616,
+    "max": 500000.0,
+    "rows": 2192
+   },
+   "476": {
+    "min": 4615.3846,
+    "median": 80000.0,
+    "max": 120000.0,
+    "rows": 114
+   }
+  },
+  "share_prices_below_5000": 0.0002,
+  "rows_price_below_5000": 28,
+  "corr_with_occu_overall": {
+   "pearson": 0.0844,
+   "spearman": 0.1008
+  },
+  "corr_with_occu_within_cinema_pearson_demeaned": -0.2749,
+  "corr_with_occu_within_cinema_spearman_median_over_cinemas": -0.3221,
+  "unit_mixup_conclusion": "Prices are all in one local-currency unit (cinema median prices span 17860..150000, ratio 8.4); 0 cinemas have a median 10x off the typical cinema and 0 are 100x off, so no unit mix-up between cinemas. ticket_price is total_sales/tickets_sold (average realised price), so within-cinema spread comes from discounts/ticket mix (14 cinemas have max/min > 10), not currency."
+ },
+ "sentinels": {
+  "values_checked": [
+   -1,
+   -999,
+   999,
+   9999,
+   -9999,
+   99999,
+   0
+  ],
+  "min_count": 50,
+  "repeated": [
+   {
+    "column": "tickets_out",
+    "value": 0,
+    "count": 136396,
+    "share": 0.957004
+   },
+   {
+    "column": "occu_perc",
+    "value": 0,
+    "count": 54,
+    "share": 0.000379
+   }
+  ],
+  "negatives": {
+   "ticket_use": {
+    "count": 61,
+    "min": -219.0
+   },
+   "capacity": {
+    "count": 54,
+    "min": -2.0
+   }
+  },
+  "interpretation": "tickets_out==0 and similar zeros are genuine (no returns); capacity==-2 together with occu_perc==0 is a sentinel/error pattern; ticket_use<0 is tickets_out > tickets_sold; no 999/9999-style placeholders unless listed in `repeated`."
+ },
+ "stuck_runs": {
+  "min_len_days": 14,
+  "film_cinema_level": {
+   "occu_perc": {
+    "n_runs": 0,
+    "n_cinemas": 0,
+    "top10": []
+   },
+   "tickets_sold": {
+    "n_runs": 0,
+    "n_cinemas": 0,
+    "top10": []
+   },
+   "ticket_price": {
+    "n_runs": 168,
+    "n_cinemas": 55,
+    "top10": [
+     {
+      "cinema_code": 277,
+      "column": "ticket_price",
+      "value": 80000.0,
+      "start": "2018-03-21",
+      "end": "2018-06-02",
+      "length": 74,
+      "film_code": 1484
+     },
+     {
+      "cinema_code": 158,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-03-22",
+      "end": "2018-05-30",
+      "length": 70,
+      "film_code": 1482
+     },
+     {
+      "cinema_code": 277,
+      "column": "ticket_price",
+      "value": 80000.0,
+      "start": "2018-03-26",
+      "end": "2018-06-02",
+      "length": 69,
+      "film_code": 1481
+     },
+     {
+      "cinema_code": 158,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-03-22",
+      "end": "2018-05-27",
+      "length": 67,
+      "film_code": 1483
+     },
+     {
+      "cinema_code": 158,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-07-10",
+      "end": "2018-09-10",
+      "length": 63,
+      "film_code": 1554
+     },
+     {
+      "cinema_code": 531,
+      "column": "ticket_price",
+      "value": 60000.0,
+      "start": "2018-03-21",
+      "end": "2018-05-07",
+      "length": 48,
+      "film_code": 1484
+     },
+     {
+      "cinema_code": 172,
+      "column": "ticket_price",
+      "value": 100000.0,
+      "start": "2018-03-21",
+      "end": "2018-05-04",
+      "length": 45,
+      "film_code": 1483
+     },
+     {
+      "cinema_code": 158,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-04-22",
+      "end": "2018-06-03",
+      "length": 43,
+      "film_code": 1481
+     },
+     {
+      "cinema_code": 277,
+      "column": "ticket_price",
+      "value": 80000.0,
+      "start": "2018-03-21",
+      "end": "2018-04-29",
+      "length": 40,
+      "film_code": 1485
+     },
+     {
+      "cinema_code": 154,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-03-22",
+      "end": "2018-04-29",
+      "length": 39,
+      "film_code": 1485
+     }
+    ]
+   },
+   "capacity": {
+    "n_runs": 35,
+    "n_cinemas": 13,
+    "top10": [
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-09-26",
+      "end": "2018-10-27",
+      "length": 32,
+      "film_code": 1576
+     },
+     {
+      "cinema_code": 529,
+      "column": "capacity",
+      "value": 50.0,
+      "start": "2018-09-27",
+      "end": "2018-10-28",
+      "length": 32,
+      "film_code": 1554
+     },
+     {
+      "cinema_code": 196,
+      "column": "capacity",
+      "value": 125.0,
+      "start": "2018-09-26",
+      "end": "2018-10-20",
+      "length": 25,
+      "film_code": 1554
+     },
+     {
+      "cinema_code": 498,
+      "column": "capacity",
+      "value": 500.0,
+      "start": "2018-07-12",
+      "end": "2018-08-03",
+      "length": 23,
+      "film_code": 1493
+     },
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-05-08",
+      "end": "2018-05-29",
+      "length": 22,
+      "film_code": 1493
+     },
+     {
+      "cinema_code": 467,
+      "column": "capacity",
+      "value": 400.0,
+      "start": "2018-07-10",
+      "end": "2018-07-30",
+      "length": 21,
+      "film_code": 1498
+     },
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-07-11",
+      "end": "2018-07-31",
+      "length": 21,
+      "film_code": 1511
+     },
+     {
+      "cinema_code": 553,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-09-26",
+      "end": "2018-10-16",
+      "length": 21,
+      "film_code": 1572
+     },
+     {
+      "cinema_code": 553,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-10-04",
+      "end": "2018-10-23",
+      "length": 20,
+      "film_code": 1553
+     },
+     {
+      "cinema_code": 286,
+      "column": "capacity",
+      "value": 1000.0,
+      "start": "2018-08-18",
+      "end": "2018-09-06",
+      "length": 20,
+      "film_code": 1554
+     }
+    ]
+   }
+  },
+  "cinema_level": {
+   "occu_perc": {
+    "n_runs": 1,
+    "top10": [
+     {
+      "cinema_code": 557,
+      "column": "occu_perc",
+      "value": 0.0,
+      "start": "2018-09-29",
+      "end": "2018-10-13",
+      "length": 15
+     }
+    ]
+   },
+   "tickets_sold": {
+    "n_runs": 0,
+    "top10": []
+   },
+   "ticket_price": {
+    "n_runs": 78,
+    "top10": [
+     {
+      "cinema_code": 333,
+      "column": "ticket_price",
+      "value": 60000.0,
+      "start": "2018-03-21",
+      "end": "2018-06-03",
+      "length": 75
+     },
+     {
+      "cinema_code": 310,
+      "column": "ticket_price",
+      "value": 60000.0,
+      "start": "2018-03-21",
+      "end": "2018-06-03",
+      "length": 75
+     },
+     {
+      "cinema_code": 158,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-03-22",
+      "end": "2018-06-03",
+      "length": 74
+     },
+     {
+      "cinema_code": 277,
+      "column": "ticket_price",
+      "value": 80000.0,
+      "start": "2018-03-21",
+      "end": "2018-06-02",
+      "length": 74
+     },
+     {
+      "cinema_code": 158,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-07-10",
+      "end": "2018-09-18",
+      "length": 71
+     },
+     {
+      "cinema_code": 316,
+      "column": "ticket_price",
+      "value": 60000.0,
+      "start": "2018-07-10",
+      "end": "2018-09-17",
+      "length": 70
+     },
+     {
+      "cinema_code": 467,
+      "column": "ticket_price",
+      "value": 50000.0,
+      "start": "2018-07-10",
+      "end": "2018-09-16",
+      "length": 69
+     },
+     {
+      "cinema_code": 460,
+      "column": "ticket_price",
+      "value": 50000.0,
+      "start": "2018-07-10",
+      "end": "2018-09-10",
+      "length": 63
+     },
+     {
+      "cinema_code": 467,
+      "column": "ticket_price",
+      "value": 50000.0,
+      "start": "2018-03-18",
+      "end": "2018-05-16",
+      "length": 60
+     },
+     {
+      "cinema_code": 154,
+      "column": "ticket_price",
+      "value": 70000.0,
+      "start": "2018-03-22",
+      "end": "2018-05-18",
+      "length": 58
+     }
+    ]
+   },
+   "capacity": {
+    "n_runs": 13,
+    "top10": [
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-09-25",
+      "end": "2018-10-28",
+      "length": 34
+     },
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-06-07",
+      "end": "2018-07-07",
+      "length": 31
+     },
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-07-10",
+      "end": "2018-08-05",
+      "length": 27
+     },
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-08-25",
+      "end": "2018-09-17",
+      "length": 24
+     },
+     {
+      "cinema_code": 560,
+      "column": "capacity",
+      "value": 400.0,
+      "start": "2018-10-05",
+      "end": "2018-10-28",
+      "length": 24
+     },
+     {
+      "cinema_code": 553,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-09-26",
+      "end": "2018-10-17",
+      "length": 22
+     },
+     {
+      "cinema_code": 286,
+      "column": "capacity",
+      "value": 500.0,
+      "start": "2018-03-21",
+      "end": "2018-04-09",
+      "length": 20
+     },
+     {
+      "cinema_code": 286,
+      "column": "capacity",
+      "value": 1000.0,
+      "start": "2018-08-18",
+      "end": "2018-09-06",
+      "length": 20
+     },
+     {
+      "cinema_code": 498,
+      "column": "capacity",
+      "value": 500.0,
+      "start": "2018-04-05",
+      "end": "2018-04-20",
+      "length": 16
+     },
+     {
+      "cinema_code": 536,
+      "column": "capacity",
+      "value": 100.0,
+      "start": "2018-05-19",
+      "end": "2018-06-02",
+      "length": 15
+     }
+    ]
+   }
+  },
+  "top10_overall_film_cinema_level": [
+   {
+    "cinema_code": 277,
+    "column": "ticket_price",
+    "value": 80000.0,
+    "start": "2018-03-21",
+    "end": "2018-06-02",
+    "length": 74,
+    "film_code": 1484
+   },
+   {
+    "cinema_code": 158,
+    "column": "ticket_price",
+    "value": 70000.0,
+    "start": "2018-03-22",
+    "end": "2018-05-30",
+    "length": 70,
+    "film_code": 1482
+   },
+   {
+    "cinema_code": 277,
+    "column": "ticket_price",
+    "value": 80000.0,
+    "start": "2018-03-26",
+    "end": "2018-06-02",
+    "length": 69,
+    "film_code": 1481
+   },
+   {
+    "cinema_code": 158,
+    "column": "ticket_price",
+    "value": 70000.0,
+    "start": "2018-03-22",
+    "end": "2018-05-27",
+    "length": 67,
+    "film_code": 1483
+   },
+   {
+    "cinema_code": 158,
+    "column": "ticket_price",
+    "value": 70000.0,
+    "start": "2018-07-10",
+    "end": "2018-09-10",
+    "length": 63,
+    "film_code": 1554
+   },
+   {
+    "cinema_code": 531,
+    "column": "ticket_price",
+    "value": 60000.0,
+    "start": "2018-03-21",
+    "end": "2018-05-07",
+    "length": 48,
+    "film_code": 1484
+   },
+   {
+    "cinema_code": 172,
+    "column": "ticket_price",
+    "value": 100000.0,
+    "start": "2018-03-21",
+    "end": "2018-05-04",
+    "length": 45,
+    "film_code": 1483
+   },
+   {
+    "cinema_code": 158,
+    "column": "ticket_price",
+    "value": 70000.0,
+    "start": "2018-04-22",
+    "end": "2018-06-03",
+    "length": 43,
+    "film_code": 1481
+   },
+   {
+    "cinema_code": 277,
+    "column": "ticket_price",
+    "value": 80000.0,
+    "start": "2018-03-21",
+    "end": "2018-04-29",
+    "length": 40,
+    "film_code": 1485
+   },
+   {
+    "cinema_code": 154,
+    "column": "ticket_price",
+    "value": 70000.0,
+    "start": "2018-03-22",
+    "end": "2018-04-29",
+    "length": 39,
+    "film_code": 1485
+   }
+  ]
+ },
+ "duplicates": {
+  "exact_duplicate_extra_copies": 106,
+  "exact_duplicate_rows_involved": 212,
+  "exact_dups_by_month": {
+   "3": 106
+  },
+  "exact_dups_top_cinemas": {
+   "448": 1,
+   "637": 1,
+   "344": 1,
+   "304": 1,
+   "163": 1
+  },
+  "exact_dups_top_films": {
+   "1484": 106
+  },
+  "max_copies_of_one_row": 2,
+  "key_duplicates_with_different_values_rows": 0,
+  "key_duplicates_with_different_values_extra": 0,
+  "what_differs": "nothing: every duplicate on (film_code, cinema_code, date) is an exact duplicate row"
+ },
+ "time_structure": {
+  "per_month": {
+   "2": {
+    "rows": 2,
+    "films": 1,
+    "cinemas": 2,
+    "new_films": 1
+   },
+   "3": {
+    "rows": 7863,
+    "films": 7,
+    "cinemas": 199,
+    "new_films": 7
+   },
+   "4": {
+    "rows": 18288,
+    "films": 8,
+    "cinemas": 216,
+    "new_films": 1
+   },
+   "5": {
+    "rows": 22742,
+    "films": 15,
+    "cinemas": 221,
+    "new_films": 6
+   },
+   "6": {
+    "rows": 17199,
+    "films": 23,
+    "cinemas": 220,
+    "new_films": 8
+   },
+   "7": {
+    "rows": 19647,
+    "films": 25,
+    "cinemas": 223,
+    "new_films": 3
+   },
+   "8": {
+    "rows": 19718,
+    "films": 30,
+    "cinemas": 230,
+    "new_films": 8
+   },
+   "9": {
+    "rows": 14664,
+    "films": 29,
+    "cinemas": 231,
+    "new_films": 7
+   },
+   "10": {
+    "rows": 20033,
+    "films": 32,
+    "cinemas": 229,
+    "new_films": 7
+   },
+   "11": {
+    "rows": 2139,
+    "films": 23,
+    "cinemas": 212,
+    "new_films": 0
+   }
+  },
+  "per_week": {
+   "2018-02-19/2018-02-25": {
+    "rows": 2,
+    "films": 1,
+    "cinemas": 2
+   },
+   "2018-03-12/2018-03-18": {
+    "rows": 1382,
+    "films": 7,
+    "cinemas": 128
+   },
+   "2018-03-19/2018-03-25": {
+    "rows": 3038,
+    "films": 7,
+    "cinemas": 191
+   },
+   "2018-03-26/2018-04-01": {
+    "rows": 4016,
+    "films": 7,
+    "cinemas": 199
+   },
+   "2018-04-02/2018-04-08": {
+    "rows": 3919,
+    "films": 7,
+    "cinemas": 204
+   },
+   "2018-04-09/2018-04-15": {
+    "rows": 4252,
+    "films": 7,
+    "cinemas": 206
+   },
+   "2018-04-16/2018-04-22": {
+    "rows": 4352,
+    "films": 8,
+    "cinemas": 207
+   },
+   "2018-04-23/2018-04-29": {
+    "rows": 4618,
+    "films": 8,
+    "cinemas": 213
+   },
+   "2018-04-30/2018-05-06": {
+    "rows": 4924,
+    "films": 14,
+    "cinemas": 214
+   },
+   "2018-05-07/2018-05-13": {
+    "rows": 5301,
+    "films": 14,
+    "cinemas": 216
+   },
+   "2018-05-14/2018-05-20": {
+    "rows": 5169,
+    "films": 14,
+    "cinemas": 215
+   },
+   "2018-05-21/2018-05-27": {
+    "rows": 5076,
+    "films": 15,
+    "cinemas": 217
+   },
+   "2018-05-28/2018-06-03": {
+    "rows": 4617,
+    "films": 15,
+    "cinemas": 214
+   },
+   "2018-06-04/2018-06-10": {
+    "rows": 2415,
+    "films": 15,
+    "cinemas": 202
+   },
+   "2018-06-11/2018-06-17": {
+    "rows": 4551,
+    "films": 18,
+    "cinemas": 215
+   },
+   "2018-06-18/2018-06-24": {
+    "rows": 4522,
+    "films": 19,
+    "cinemas": 215
+   },
+   "2018-06-25/2018-07-01": {
+    "rows": 4607,
+    "films": 23,
+    "cinemas": 217
+   },
+   "2018-07-02/2018-07-08": {
+    "rows": 4719,
+    "films": 23,
+    "cinemas": 220
+   },
+   "2018-07-09/2018-07-15": {
+    "rows": 4045,
+    "films": 21,
+    "cinemas": 218
+   },
+   "2018-07-16/2018-07-22": {
+    "rows": 4600,
+    "films": 21,
+    "cinemas": 221
+   },
+   "2018-07-23/2018-07-29": {
+    "rows": 4370,
+    "films": 22,
+    "cinemas": 220
+   },
+   "2018-07-30/2018-08-05": {
+    "rows": 4365,
+    "films": 22,
+    "cinemas": 217
+   },
+   "2018-08-06/2018-08-12": {
+    "rows": 4320,
+    "films": 23,
+    "cinemas": 220
+   },
+   "2018-08-13/2018-08-19": {
+    "rows": 4367,
+    "films": 21,
+    "cinemas": 221
+   },
+   "2018-08-20/2018-08-26": {
+    "rows": 4583,
+    "films": 21,
+    "cinemas": 223
+   },
+   "2018-08-27/2018-09-02": {
+    "rows": 4569,
+    "films": 21,
+    "cinemas": 222
+   },
+   "2018-09-03/2018-09-09": {
+    "rows": 4618,
+    "films": 22,
+    "cinemas": 223
+   },
+   "2018-09-10/2018-09-16": {
+    "rows": 3741,
+    "films": 23,
+    "cinemas": 212
+   },
+   "2018-09-17/2018-09-23": {
+    "rows": 1099,
+    "films": 22,
+    "cinemas": 185
+   },
+   "2018-09-24/2018-09-30": {
+    "rows": 3966,
+    "films": 27,
+    "cinemas": 221
+   },
+   "2018-10-01/2018-10-07": {
+    "rows": 4345,
+    "films": 27,
+    "cinemas": 222
+   },
+   "2018-10-08/2018-10-14": {
+    "rows": 4687,
+    "films": 26,
+    "cinemas": 224
+   },
+   "2018-10-15/2018-10-21": {
+    "rows": 4936,
+    "films": 24,
+    "cinemas": 226
+   },
+   "2018-10-22/2018-10-28": {
+    "rows": 5048,
+    "films": 25,
+    "cinemas": 223
+   },
+   "2018-10-29/2018-11-04": {
+    "rows": 3156,
+    "films": 23,
+    "cinemas": 213
+   }
+  },
+  "n_weeks": 35,
+  "film_lifetime_days": {
+   "median": 93.0,
+   "mean": 88.6042,
+   "quantiles": {
+    "0.1": 26.4,
+    "0.25": 39.75,
+    "0.5": 93.0,
+    "0.75": 119.25,
+    "0.9": 149.0
+   },
+   "histogram": {
+    "0": 0,
+    "1-6": 0,
+    "7-13": 3,
+    "14-29": 3,
+    "30-59": 9,
+    "60-119": 21,
+    "120-239": 12,
+    "240+": 0
+   },
+   "films_first_seen_on_first_day_of_data": 1
+  },
+  "films_first_seen_by_month": {
+   "2": 1,
+   "3": 7,
+   "4": 1,
+   "5": 6,
+   "6": 8,
+   "7": 3,
+   "8": 8,
+   "9": 7,
+   "10": 7
+  },
+  "rows_per_film": {
+   "min": 39,
+   "median": 1995.5,
+   "max": 11613,
+   "share_of_rows_in_top5_films": 0.3341
+  },
+  "films_active_per_date_median": 18.0,
+  "films_active_per_date_max": 26
+ },
+ "splits": {
+  "A": {
+   "train_end": "2018-08-31",
+   "later_end": "2018-09-30",
+   "holdout_start": "2018-10-01",
+   "holdout_end": "2018-11-04",
+   "rows_train": 105459,
+   "rows_later": 14664,
+   "rows_holdout": 22172,
+   "share_rows_train": 0.7411,
+   "share_rows_holdout": 0.1558,
+   "distinct_films_train": 34,
+   "distinct_films_holdout": 33,
+   "distinct_cinemas_holdout": 229,
+   "cold_start_film_share_of_holdout_rows": 0.8174,
+   "cold_start_films_in_holdout": 14,
+   "cold_start_film_share_of_holdout_rows_vs_train_plus_later": 0.3704,
+   "cold_start_cinema_share_of_holdout_rows": 0.0146,
+   "cold_start_cinemas_in_holdout": 7,
+   "cold_start_film_cinema_pair_share_of_holdout_rows": 0.8744,
+   "holdout_target_std": 22.2809,
+   "holdout_target_median": 10.0,
+   "train_target_median": 11.49
+  },
+  "B": {
+   "train_end": "2018-07-31",
+   "later_end": "2018-08-31",
+   "holdout_start": "2018-09-01",
+   "holdout_end": "2018-11-04",
+   "rows_train": 85741,
+   "rows_later": 19718,
+   "rows_holdout": 36836,
+   "share_rows_train": 0.6026,
+   "share_rows_holdout": 0.2589,
+   "distinct_films_train": 26,
+   "distinct_films_holdout": 36,
+   "distinct_cinemas_holdout": 234,
+   "cold_start_film_share_of_holdout_rows": 0.824,
+   "cold_start_films_in_holdout": 22,
+   "cold_start_film_share_of_holdout_rows_vs_train_plus_later": 0.5454,
+   "cold_start_cinema_share_of_holdout_rows": 0.0291,
+   "cold_start_cinemas_in_holdout": 16,
+   "cold_start_film_cinema_pair_share_of_holdout_rows": 0.8708,
+   "holdout_target_std": 20.5678,
+   "holdout_target_median": 7.69,
+   "train_target_median": 11.9
+  },
+  "C": {
+   "train_end": "2018-08-23",
+   "later_end": "2018-10-02",
+   "holdout_start": "2018-10-03",
+   "holdout_end": "2018-11-04",
+   "rows_train": 100202,
+   "rows_later": 21135,
+   "rows_holdout": 20958,
+   "share_rows_train": 0.7042,
+   "share_rows_holdout": 0.1473,
+   "distinct_films_train": 32,
+   "distinct_films_holdout": 32,
+   "distinct_cinemas_holdout": 228,
+   "cold_start_film_share_of_holdout_rows": 0.8418,
+   "cold_start_films_in_holdout": 15,
+   "cold_start_film_share_of_holdout_rows_vs_train_plus_later": 0.3919,
+   "cold_start_cinema_share_of_holdout_rows": 0.0324,
+   "cold_start_cinemas_in_holdout": 13,
+   "cold_start_film_cinema_pair_share_of_holdout_rows": 0.8914,
+   "holdout_target_std": 22.2936,
+   "holdout_target_median": 10.08,
+   "train_target_median": 11.7
+  }
+ },
+ "baselines": {
+  "A": {
+   "rows_train": 105459,
+   "rows_holdout": 22172,
+   "holdout_target_std": 22.2809,
+   "holdout_target_mean": 19.4924,
+   "holdout_target_median": 10.0,
+   "a_global_train_median": {
+    "mae": 15.4008,
+    "value": 11.49
+   },
+   "b_per_cinema_train_median": {
+    "mae": 12.542,
+    "share_rows_cinema_unseen": 0.0146
+   },
+   "c_per_film_train_median": {
+    "mae": 15.253,
+    "share_rows_film_unseen": 0.8174
+   },
+   "d_same_film_cinema_lag7_train_only_history": {
+    "mae": 12.7021,
+    "coverage_share_rows_with_lag": 0.1256,
+    "mae_on_covered_rows": 19.5956,
+    "mae_cinema_median_on_same_covered_rows": 18.3204,
+    "fallback": "per-cinema train median"
+   },
+   "e_lag7_film_cinema_then_cinema_day_mean_train_only_history": {
+    "mae": 13.8512,
+    "coverage_cinema_lag_share": 0.9854
+   },
+   "d_same_film_cinema_lag7_rolling_history_all_rows_older_than_7d": {
+    "mae": 9.448,
+    "coverage_share_rows_with_lag": 0.7668,
+    "mae_on_covered_rows": 8.6035,
+    "mae_cinema_median_on_same_covered_rows": 12.6383,
+    "fallback": "per-cinema train median"
+   },
+   "e_lag7_film_cinema_then_cinema_day_mean_rolling_history_all_rows_older_than_7d": {
+    "mae": 8.944,
+    "coverage_cinema_lag_share": 0.9986
+   },
+   "oracle_constant_best_possible_mae": 15.345
+  },
+  "B": {
+   "rows_train": 85741,
+   "rows_holdout": 36836,
+   "holdout_target_std": 20.5678,
+   "holdout_target_mean": 16.4786,
+   "holdout_target_median": 7.69,
+   "a_global_train_median": {
+    "mae": 13.7912,
+    "value": 11.9
+   },
+   "b_per_cinema_train_median": {
+    "mae": 11.8399,
+    "share_rows_cinema_unseen": 0.0291
+   },
+   "c_per_film_train_median": {
+    "mae": 13.9528,
+    "share_rows_film_unseen": 0.824
+   },
+   "d_same_film_cinema_lag7_train_only_history": {
+    "mae": 14.9677,
+    "coverage_share_rows_with_lag": 0.1292,
+    "mae_on_covered_rows": 38.7167,
+    "mae_cinema_median_on_same_covered_rows": 14.5067,
+    "fallback": "per-cinema train median"
+   },
+   "e_lag7_film_cinema_then_cinema_day_mean_train_only_history": {
+    "mae": 31.3955,
+    "coverage_cinema_lag_share": 0.9709
+   },
+   "d_same_film_cinema_lag7_rolling_history_all_rows_older_than_7d": {
+    "mae": 8.9447,
+    "coverage_share_rows_with_lag": 0.7625,
+    "mae_on_covered_rows": 8.1769,
+    "mae_cinema_median_on_same_covered_rows": 11.9741,
+    "fallback": "per-cinema train median"
+   },
+   "e_lag7_film_cinema_then_cinema_day_mean_rolling_history_all_rows_older_than_7d": {
+    "mae": 8.4504,
+    "coverage_cinema_lag_share": 0.9983
+   },
+   "oracle_constant_best_possible_mae": 13.2798
+  },
+  "C": {
+   "rows_train": 100202,
+   "rows_holdout": 20958,
+   "holdout_target_std": 22.2936,
+   "holdout_target_mean": 19.5644,
+   "holdout_target_median": 10.08,
+   "a_global_train_median": {
+    "mae": 15.4227,
+    "value": 11.7
+   },
+   "b_per_cinema_train_median": {
+    "mae": 12.5864,
+    "share_rows_cinema_unseen": 0.0324
+   },
+   "c_per_film_train_median": {
+    "mae": 15.3068,
+    "share_rows_film_unseen": 0.8418
+   },
+   "d_same_film_cinema_lag7_train_only_history": {
+    "mae": 12.6496,
+    "coverage_share_rows_with_lag": 0.1086,
+    "mae_on_covered_rows": 20.0923,
+    "mae_cinema_median_on_same_covered_rows": 19.5099,
+    "fallback": "per-cinema train median"
+   },
+   "e_lag7_film_cinema_then_cinema_day_mean_train_only_history": {
+    "mae": 13.369,
+    "coverage_cinema_lag_share": 0.9676
+   },
+   "d_same_film_cinema_lag7_rolling_history_all_rows_older_than_7d": {
+    "mae": 9.3102,
+    "coverage_share_rows_with_lag": 0.7862,
+    "mae_on_covered_rows": 8.5357,
+    "mae_cinema_median_on_same_covered_rows": 12.7025,
+    "fallback": "per-cinema train median"
+   },
+   "e_lag7_film_cinema_then_cinema_day_mean_rolling_history_all_rows_older_than_7d": {
+    "mae": 8.8231,
+    "coverage_cinema_lag_share": 0.9986
+   },
+   "oracle_constant_best_possible_mae": 15.3605
+  }
+ },
+ "api_bounds": {
+  "ticket_price": {
+   "min": 483.871,
+   "p0_5": 20000.0,
+   "median": 79448.2667,
+   "p99_5": 150000.0,
+   "max": 700000.0
+  },
+  "show_time": {
+   "min": 1.0,
+   "p0_5": 1.0,
+   "median": 3.0,
+   "p99_5": 16.0,
+   "max": 60.0
+  },
+  "capacity": {
+   "min": -2.0,
+   "p0_5": 29.9989,
+   "median": 525.1313,
+   "p99_5": 5742.7225,
+   "max": 9692.0972
+  },
+  "seats_per_show_estimate_per_cinema": {
+   "min": 23.0,
+   "p0_5": 25.2,
+   "median": 195.0,
+   "p99_5": 687.4,
+   "max": 800.0
+  },
+  "rows_used": 142295,
+  "note": "computed on clean rows (valid occu_perc, exact duplicates dropped); capacity is a leak column and is listed only for completeness"
+ },
+ "decisions_proposed": {
+  "grain": {
+   "definition": "one row = one film_code x cinema_code x date (daily totals over all showings of that film in that cinema)",
+   "evidence": {
+    "key_unique_after_dedup": true,
+    "key_duplicates_equal_exact_duplicates": true,
+    "rows": 142524,
+    "films": 48,
+    "cinemas": 246,
+    "dates": 234,
+    "missing_calendar_days": 23,
+    "median_rows_per_cinema_date": 2.0
+   },
+   "target_meaning": "occu_perc = tickets_sold*100 / (seats_per_show x show_time) for that film x cinema x day, rounded to 2 decimals"
+  },
+  "horizon_handling": {
+   "rule": "to predict a row at date D use only data with date <= D - 7 days plus attributes known in advance (calendar of D, film/cinema identity, planned number of shows, listed price)",
+   "implementation": "lag/rolling aggregates are computed with merge_asof at D-7 (see baselines d/e); no same-day or later column may enter",
+   "evidence": {
+    "lag7_film_cinema_coverage_split_A_rolling": 0.7668,
+    "film_median_lifetime_days": 93.0
+   }
+  },
+  "leak_list": [
+   "tickets_sold",
+   "tickets_out",
+   "ticket_use",
+   "total_sales",
+   "capacity",
+   "ticket_price"
+  ],
+  "leak_list_evidence": {
+   "total_sales_eq_tickets_x_price": 1.0,
+   "ticket_price_eq_sales_over_tickets": 1.0,
+   "ticket_use_eq_sold_minus_out": 1.0,
+   "capacity_eq_tickets_x100_over_occu_abs_0_01": 1.0,
+   "abs_spearman_with_occu": {
+    "tickets_sold": 0.7408,
+    "tickets_out": 0.117,
+    "ticket_use": 0.7404,
+    "total_sales": 0.7247,
+    "capacity": 0.2293,
+    "ticket_price": 0.1008,
+    "show_time": 0.0115
+   }
+  },
+  "occu_perc_gt_100": {
+   "decision": "keep the rows and clip the target to 100 (do not drop)",
+   "evidence": {
+    "n": 164,
+    "share_of_clean": 0.001153,
+    "share_le_110": 0.878,
+    "max": 147.5,
+    "mean_target_change_if_clipped": 0.006149,
+    "n_cinemas": 16
+   }
+  },
+  "missing_target": {
+   "decision": "drop (no label; capacity is missing in the same rows; tickets_sold>0 so they are not empty shows)",
+   "evidence": {
+    "n": 125,
+    "same_rows_as_missing_capacity": true,
+    "tickets_sold_eq_0_share": 0.0
+   }
+  },
+  "occu_perc_eq_0_with_negative_capacity": {
+   "decision": "drop rows where occu_perc == 0 and tickets_sold > 0 (contradictory, capacity=-2 sentinel)",
+   "evidence": {
+    "n": 54,
+    "tickets_sold_median": 31.0,
+    "capacity_values": {
+     "-2.0": 54
+    },
+    "share_with_tickets_sold_gt_0": 1.0,
+    "note": "occu_perc == 0 with tickets_sold > 0 is contradictory (capacity = -2 sentinel): data errors"
+   }
+  },
+  "tickets_sold_eq_0": {
+   "decision": "nothing to handle: no such rows",
+   "evidence": {
+    "n": 0,
+    "min": 1
+   }
+  },
+  "duplicates": {
+   "decision": "drop exact duplicate rows (keep first); the key (film, cinema, date) is then unique",
+   "evidence": {
+    "exact_extra": 106,
+    "key_duplicates_with_different_values": 0
+   }
+  },
+  "price_oddities": {
+   "decision": "no unit conversion: all cinemas are in one local-currency unit. ticket_price is the day's average realised price (= total_sales/tickets_sold) so it is post-event: do not use the row's own price; use a lagged per-cinema median price (>=7 days old) as a safe price feature; keep prices as-is, optionally winsorise the API schema at the 0.5/99.5 percentiles",
+   "evidence": {
+    "cinemas_median_100x_off": 0,
+    "cinemas_median_10x_off": 0,
+    "min": 483.871,
+    "max": 700000.0,
+    "zero_or_negative": 0,
+    "price_eq_sales_over_tickets": 1.0
+   }
+  },
+  "show_time": {
+   "decision": "number of showings that day; treat as a planned-schedule input: usable at prediction time only if the exhibitor's schedule 7 days ahead is known, so make it an explicit API field and report model MAE with and without it",
+   "evidence": {
+    "spearman_with_occu": 0.0115,
+    "spearman_with_tickets_sold": 0.4641,
+    "share_rows_capacity_eq_seats_x_show_time": 0.5724
+   }
+  },
+  "split": {
+   "choice": "A",
+   "why": "Split A keeps the largest training set among splits whose cold-start film share in the holdout is lowest (81.7% of holdout rows from unseen films, 1.5% unseen cinemas); all candidates are strictly chronological (train < later < holdout) so the 7-day-ahead lag features cannot see the holdout; the 'later' window is used for the v2 retraining/drift experiment and the holdout only for the final score; the real-world film churn (a few films live < 30 days) is part of what the holdout must measure, so some cold-start is kept.",
+   "candidates": {
+    "A": {
+     "rows_train": 105459,
+     "rows_later": 14664,
+     "rows_holdout": 22172,
+     "cold_film_share": 0.8174,
+     "cold_cinema_share": 0.0146,
+     "cold_pair_share": 0.8744,
+     "holdout_target_std": 22.2809,
+     "best_baseline_mae": 8.944
+    },
+    "B": {
+     "rows_train": 85741,
+     "rows_later": 19718,
+     "rows_holdout": 36836,
+     "cold_film_share": 0.824,
+     "cold_cinema_share": 0.0291,
+     "cold_pair_share": 0.8708,
+     "holdout_target_std": 20.5678,
+     "best_baseline_mae": 8.4504
+    },
+    "C": {
+     "rows_train": 100202,
+     "rows_later": 21135,
+     "rows_holdout": 20958,
+     "cold_film_share": 0.8418,
+     "cold_cinema_share": 0.0324,
+     "cold_pair_share": 0.8914,
+     "holdout_target_std": 22.2936,
+     "best_baseline_mae": 8.8231
+    }
+   }
+  },
+  "safe_feature_groups_at_prediction_time": {
+   "calendar_of_target_date": [
+    "day_of_week",
+    "day_of_month",
+    "month",
+    "is_weekend",
+    "week_of_year (month/quarter/day are redundant with date)"
+   ],
+   "identity": [
+    "cinema_code (target/frequency encoded from the past)",
+    "film_code (only if warm; cold-start otherwise)"
+   ],
+   "film_age": [
+    "days since the film first appeared in the data up to D-7 (proxy for release age; censored for films already running on 2018-02-21)"
+   ],
+   "planned_schedule": [
+    "show_time = number of shows (only if the schedule is known 7 days ahead)",
+    "cinema seats_per_show estimated from history (mode of round(capacity/show_time) over past rows)"
+   ],
+   "lagged_history_at_D_minus_7_or_older": [
+    "last occu_perc of same film x cinema",
+    "rolling mean/median occu_perc of cinema, film, film x cinema over windows ending at D-7",
+    "lagged cinema median ticket_price",
+    "rolling tickets_sold per show of cinema/film (lagged)"
+   ],
+   "excluded_post_event": [
+    "tickets_sold",
+    "tickets_out",
+    "ticket_use",
+    "total_sales",
+    "capacity",
+    "ticket_price"
+   ]
+  }
+ },
+ "plots": [
+  "target_hist.png",
+  "weekly_rows_films.png",
+  "capacity_vs_show_time.png",
+  "occu_by_weekday_month.png"
+ ]
+}

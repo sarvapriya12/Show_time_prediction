@@ -77,3 +77,14 @@ ingest:
   arff_file: data/raw/_download/Cinema-Tickets.arff
   parquet_file: data/raw/_download/dataset_43388.pq
   canonical: data/raw/cinema_tickets.parquet
+
+eda:
+  # Exploratory profile of the canonical parquet (python -m showtime.eda)
+  output_dir: reports/eda
+  horizon_days: 7
+  stuck_min_run: 14
+  sentinel_values: [-1, -999, 999, 9999, -9999, 99999, 0]
+  sentinel_min_count: 50
+  split_a: {train_end: "2018-08-31", later_end: "2018-09-30"}
+  split_b: {train_end: "2018-07-31", later_end: "2018-08-31"}
+  split_c_quantiles: [0.70, 0.85]
