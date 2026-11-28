@@ -151,8 +151,10 @@ def test_503_when_model_or_snapshot_missing(monkeypatch, tmp_path, snapshot_dir,
         monkeypatch.setenv("MODEL_PATH", str(model))
         monkeypatch.setenv("SNAPSHOT_DIR", str(snap))
         with TestClient(app) as c:
-            h = c.get("/health").json()
+            r = c.get("/health")
+            h = r.json()
             assert h["model_loaded"] is m_ok and h["snapshot_loaded"] is s_ok
+            assert r.status_code == 503 and h["status"] == "unavailable"   # probes must see a failing pod
             assert c.post("/predict", json=good).status_code == 503
 
 

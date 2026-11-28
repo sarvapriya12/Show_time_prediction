@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from showtime.config import load_params
@@ -98,10 +99,19 @@ app = FastAPI(title="Cinema Show Occupancy", version="2.0", lifespan=lifespan)
 
 @app.get("/health")
 def health(request: Request):
+    """200 {"status": "ok"} only when the model AND the history snapshot are loaded; otherwise 503.
+
+    Kubernetes readiness/liveness and the Docker HEALTHCHECK only look at the status code, so a pod that
+    started without its model must not be reported healthy.
+    """
     state = request.app.state
-    return {"status": "ok", "model_loaded": getattr(state, "model", None) is not None,
-            "snapshot_loaded": getattr(state, "history", None) is not None,
-            "snapshot_asof": getattr(state, "snapshot_asof", None)}
+    model_loaded = getattr(state, "model", None) is not None
+    snapshot_loaded = getattr(state, "history", None) is not None
+    ok = model_loaded and snapshot_loaded
+    return JSONResponse(status_code=200 if ok else 503,
+                        content={"status": "ok" if ok else "unavailable", "model_loaded": model_loaded,
+                                 "snapshot_loaded": snapshot_loaded,
+                                 "snapshot_asof": getattr(state, "snapshot_asof", None)})
 
 
 @app.post("/predict", response_model=PredictResponse)

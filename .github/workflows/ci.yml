@@ -34,3 +34,19 @@ jobs:
 
       - name: Build image
         run: docker build -t mp307-api:1.0 .
+
+      - name: Run the container and check it
+        run: |
+          docker run -d --name api -p 8000:8000 mp307-api:1.0
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health | grep '"status":"ok"'
+          curl -fsS -X POST http://localhost:8000/predict -H 'Content-Type: application/json' \
+            -d '{"cinema_code":445,"film_code":1576,"date":"2018-11-11","planned_shows":4}' | grep '"prediction"'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/predict \
+            -H 'Content-Type: application/json' \
+            -d '{"cinema_code":445,"film_code":1576,"date":"2018-11-11","planned_shows":61}')
+          test "$code" = "422"
+          docker logs api | tail -5
