@@ -17,7 +17,7 @@ from mlflow import MlflowClient
 from showtime.config import ROOT, resolve, sha256_of
 
 ROOT_ENV = "SHOWTIME_MLFLOW_ROOT"
-STAGES = ("v1", "v2")
+STAGES = ("v1", "v2", "v3")
 
 
 def mlflow_root(root: str | Path | None = None) -> Path:
@@ -131,7 +131,7 @@ def find_version_by_stage(params: dict, stage: str) -> str | None:
 
 
 def register(run_id: str, params: dict, stage: str) -> str:
-    """Register runs:/<run_id>/model and tag run + version with stage=v1|v2. Idempotent per run_id."""
+    """Register runs:/<run_id>/model and tag run + version with stage=v1|v2|v3. Idempotent per run_id."""
     if stage not in STAGES:
         raise ValueError(f"stage must be one of {STAGES}, got {stage!r}")
     client = MlflowClient()

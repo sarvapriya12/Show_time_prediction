@@ -207,3 +207,61 @@ v3:
   K_PAIR: 3                    # shrinkage strength pair -> film level (pseudo-rows)
   NEWFILM_DAYS: 7              # a film is "new at a cinema" for its first 7 days there (offsets 0..6)
   HISTORY_GUARD: 30            # first appearance at the cinema must be >= 30 days after the cinema's earliest history date
+
+# ---------------------------------------------------------------------------
+# V3 training (python -m showtime.train_v3), pre-registered in V3_PROTOCOL.md. Selection, tuning and the promotion gate use
+# ONLY rolling-origin CV on train + September (4 folds). The final split is scored once, at the very end, by
+# train_v3.score_holdout_once (a second look: it was already scored for v1 and v2). Code only reads these values.
+v3_train:
+  seed: 42
+  n_jobs: 8
+  cv:
+    folds:                       # validation months; training = TRAIN-split rows dated <= valid_start - embargo_days
+      - {valid: "2018-06"}
+      - {valid: "2018-07"}
+      - {valid: "2018-08"}
+      - {valid: "2018-09"}
+    embargo_days: 7
+  optuna_trials: 20
+  control_settings_source: reports/model_selection.json   # v2's tuned LightGBM-residual settings (optuna.studies.resid)
+  lightgbm:
+    fixed: {bagging_freq: 1}     # objective l1, NaN-native, deterministic are set in estimators.make_lightgbm
+    space:                       # Optuna TPE; `anchor` is searched together with the hyper-parameters
+      anchor: {type: categorical, choices: [chain, hier]}
+      n_estimators: {type: int, low: 200, high: 1200}
+      learning_rate: {type: float, low: 0.01, high: 0.15, log: true}
+      num_leaves: {type: int, low: 15, high: 127}
+      min_child_samples: {type: int, low: 20, high: 200}
+      feature_fraction: {type: float, low: 0.5, high: 1.0}
+      bagging_fraction: {type: float, low: 0.5, high: 1.0}
+      lambda_l2: {type: float, low: 0.001, high: 10.0, log: true}
+  hit:                           # LightGBM binary classifier (busy = occu_perc >= v3.T_HIT), fixed settings, no tuning
+    n_estimators: 400
+    learning_rate: 0.03
+    num_leaves: 31
+    min_child_samples: 50
+    feature_fraction: 0.8
+    bagging_fraction: 0.8
+    bagging_freq: 1
+  decision:                      # decision metrics (src/showtime/decision_metrics.py)
+    top_frac: 0.10               # precision / recall at the top 10% of each date's rows
+    bottom_frac: 0.20            # empty-hall recall at the bottom 20% of each date's rows
+    empty_threshold: 5.0         # empty = occu_perc <= 5
+    min_cinema_rows: 30          # within-cinema Spearman: cinemas with at least this many rows
+  conformal:                     # Mondrian split conformal on |y - pred|, groups = hist_segment x predicted-level tercile
+    alphas: [0.2, 0.1]           # nominal coverage 80% and 90%
+    n_level_groups: 3
+    min_group_rows: 30
+  promotion:                     # pre-registered gate (V3_PROTOCOL.md)
+    min_gain: 0.03               # clause (a): CV MAE(v3) <= (1 - min_gain) x CV MAE(v1 rule) = 0.97 x
+    n_boot: 2000
+    ci: 0.95
+  paths:
+    features: data/processed/features_v3.parquet
+    model: models/model_v3.joblib
+    cv: reports/v3_cv.json
+    optuna_trials: reports/v3_optuna_trials.json
+    gate: reports/v3_gate.json
+    decision_metrics: reports/v3_decision_metrics.json
+    final_report: reports/v3_holdout.json            # written by score_holdout_once (second look)
+    final_marker: reports/v3_holdout_scored.json     # exists = the final split was scored; no second scoring

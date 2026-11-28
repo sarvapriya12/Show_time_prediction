@@ -99,3 +99,40 @@ stages:
           cache: false
     # side effects (not declared): registers v2 and moves the champion alias in mlflow.db, rewrites models/model.joblib
     # (owned by the train stage) with the champion estimator
+  train_v3:
+    cmd: python -m showtime.train_v3
+    deps:
+      - data/processed/features_v3.parquet
+      - data/raw/cinema_tickets.parquet
+      - reports/model_selection.json     # control candidate = v2's tuned LightGBM-residual settings
+      - src/showtime/features_v3.py
+      - src/showtime/estimators.py
+      - src/showtime/v3_models.py
+      - src/showtime/conformal.py
+      - src/showtime/decision_metrics.py
+      - src/showtime/evaluate.py
+      - src/showtime/tune.py
+      - src/showtime/tracking.py
+      - src/showtime/train_v3.py
+    params:
+      - v3
+      - v3_train
+      - mlflow
+    outs:
+      - models/model_v3.joblib:
+          cache: false          # git-tracked, like models/model.joblib
+      - reports/v3_cv.json:
+          cache: false
+      - reports/v3_optuna_trials.json:
+          cache: false
+      - reports/v3_decision_metrics.json:
+          cache: false
+      - reports/v3_holdout.json:
+          cache: false
+      - reports/v3_holdout_scored.json:
+          cache: false
+    metrics:
+      - reports/v3_gate.json:
+          cache: false
+    # side effects (not declared): adds v3 runs and registered version 3 (stage=v3) to mlflow.db; never moves @champion.
+    # The final split is scored once; once reports/v3_holdout_scored.json exists the stage is a no-op (no re-tuning).

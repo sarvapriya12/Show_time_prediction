@@ -1,0 +1,36 @@
+{
+  "clauses": {
+    "a_cv_mae_le_required": true,
+    "b_bootstrap_ci_low_gt_0": true,
+    "c_busy_recall_top10_not_worse_than_v1": true,
+    "d_cold_film_cv_mae_not_worse_than_v1": true
+  },
+  "values": {
+    "cv_mae_v3": 7.230350476295145,
+    "cv_mae_v1_rule": 7.922453728105681,
+    "required_cv_mae": 7.68478011626251,
+    "min_gain": 0.03,
+    "bootstrap_ci_low": 0.04128264043428665,
+    "busy_recall_top10_v3_hit_prob": 0.47153630045837647,
+    "busy_recall_top10_v1_rule": 0.45630637291142984,
+    "cold_film_cv_mae_v3": 9.426962330849173,
+    "cold_film_cv_mae_v1_rule": 9.72371195489452
+  },
+  "champion_verdict": "promote",
+  "candidate": "v3_all",
+  "anchor": "hier",
+  "bootstrap": {
+    "gain": 0.07854218436054428,
+    "ci_low": 0.04128264043428665,
+    "ci_high": 0.11359124012102101,
+    "ci": 0.95,
+    "n_boot": 2000,
+    "n_dates": 118,
+    "seed": 42,
+    "mae_model": 7.317758618861366,
+    "mae_base": 7.941501493243212
+  },
+  "rule": "V3_PROTOCOL.md promotion rule, computed on rolling CV (train + September) BEFORE the final split is scored",
+  "cv_mean_definition": "mean of the 4 per-fold MAEs; clauses b-d use the pooled out-of-fold rows",
+  "computed_before_final_split_scored": true
+}

@@ -1,0 +1,7 @@
+{
+  "status": "scored",
+  "label": "second look: holdout was already scored for v1/v2",
+  "rows": 22125,
+  "scored": "2026-11-28T22:26:53+00:00",
+  "result_file": "reports/v3_holdout.json"
+}
