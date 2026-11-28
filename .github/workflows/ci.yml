@@ -4,9 +4,13 @@ on:
 
 name: CI
 
+env:
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -20,3 +24,13 @@ jobs:
 
       - name: Run tests
         run: pytest -q
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t mp307-api:1.0 .

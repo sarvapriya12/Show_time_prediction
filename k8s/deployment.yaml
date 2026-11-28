@@ -14,10 +14,16 @@ spec:
       labels:
         app: mp307-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
       containers:
         - name: mp307-api
           image: mp307-api:1.0
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
           ports:
             - containerPort: 8000
           resources:
@@ -26,16 +32,16 @@ spec:
               memory: 256Mi
             limits:
               cpu: 500m
-              memory: 512Mi
+              memory: 1Gi        # pandas + sklearn + lightgbm + mlflow imports
           readinessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 20     # waits longer than readiness
+            initialDelaySeconds: 30     # waits longer than readiness
             periodSeconds: 10

@@ -1,3 +1,8 @@
+# Build context exclusions. Keep this file small and explicit.
+# NOT excluded on purpose: src/, app/, models/ (the shipped model artifacts:
+# models/*.joblib, models/*.parquet, models/*.json) and requirements.txt.
+
+# VCS, CI and local environments
 .git
 .github
 .venv
@@ -5,6 +10,8 @@
 __pycache__
 *.pyc
 .pytest_cache
+
+# tests, raw/processed data, experiment stores and reports
 tests
 data
 mlflow.db
@@ -12,7 +19,11 @@ mlartifacts
 mlruns
 reports
 predictions
+
+# deployment and docs (not needed inside the image)
 k8s
+notes
 *.md
 Dockerfile
 .dockerignore
+dvc.yaml
