@@ -1,42 +1,91 @@
 {
   "leaking_column": {
     "present": true,
-    "column": "tickets_scanned_pct",
-    "corr_with_target": 0.9984
+    "column": "capacity",
+    "also": [
+      "ticket_price",
+      "tickets_sold",
+      "tickets_out",
+      "ticket_use",
+      "total_sales"
+    ],
+    "evidence": {
+      "capacity_eq_tickets_sold_x100_over_occu": 1.0,
+      "ticket_price_eq_total_sales_over_tickets_sold": 1.0,
+      "total_sales_eq_tickets_sold_x_ticket_price": 1.0,
+      "ticket_use_eq_tickets_sold_minus_tickets_out": 1.0
+    },
+    "reason": "capacity is the target's own denominator (tickets_sold*100/occu_perc); the others are same-day sales figures that only exist after the shows"
   },
   "unit_mixup": {
-    "present": true,
-    "column": "distance_to_metro_km",
-    "group_value": "Mall",
-    "factor": 1000,
-    "observed_median_ratio": 923.99
+    "present": false,
+    "column": null,
+    "group_value": null,
+    "factor": null,
+    "scanned": {
+      "ticket_price": {
+        "n_cinemas": 246,
+        "min_ratio_to_median": 0.255,
+        "max_ratio_to_median": 2.143
+      },
+      "seats_per_show": {
+        "n_cinemas": 241,
+        "min_ratio_to_median": 0.2,
+        "max_ratio_to_median": 4.0
+      }
+    }
   },
   "sentinel_value": {
     "present": true,
-    "column": "star_rating",
-    "value": 9999,
-    "count": 61
+    "column": "capacity",
+    "value": -2,
+    "count": 54,
+    "all_candidates_found": [
+      {
+        "column": "capacity",
+        "value": -2,
+        "count": 54
+      }
+    ],
+    "negative_returns_not_sentinels": {
+      "ticket_use": 61
+    }
   },
   "duplicate_rows": {
     "present": true,
-    "count": 50
+    "count": 106
   },
   "stuck_sensor": {
     "present": true,
-    "column": "show_hour",
-    "rows": 79,
-    "value": 20.0,
-    "start_date": "2026-04-21",
-    "end_date": "2026-05-07"
+    "column": "occu_perc",
+    "cinema_code": 557,
+    "value": 0.0,
+    "start_date": "2018-09-29",
+    "end_date": "2018-10-13",
+    "length_days": 15,
+    "n_runs": 1,
+    "benign_runs": {
+      "ticket_price": {
+        "n_runs": 168,
+        "n_cinemas": 55,
+        "verdict": "benign: fixed price lists, not a sensor fault"
+      }
+    }
   },
   "target_typos": {
     "present": false,
     "count": null,
-    "largest_gap_between_sorted_targets": 2.4
+    "n_over_100": 164,
+    "max_value": 147.5,
+    "tail_quantile": 0.999,
+    "tail_start_value": 100.43,
+    "largest_gap_in_tail": 11.0,
+    "share_over_100_le_110": 0.878
   },
   "spelling_variants": {
     "present": false,
     "column": null,
-    "true_levels": null
+    "true_levels": null,
+    "text_columns_checked": []
   }
 }

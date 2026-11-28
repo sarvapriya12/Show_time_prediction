@@ -7,3 +7,17 @@ stages:
       - ingest
     outs:
       - data/raw/cinema_tickets.parquet
+  clean:
+    cmd: python -m showtime.clean_data
+    deps:
+      - data/raw/cinema_tickets.parquet
+      - src/showtime/cleaning.py
+      - src/showtime/validate.py
+      - src/showtime/clean_data.py
+    params:
+      - contract
+    outs:
+      - data/processed/cinema_clean.parquet
+    metrics:
+      - reports/cleaning_report.json:
+          cache: false

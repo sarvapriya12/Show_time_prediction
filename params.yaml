@@ -186,3 +186,44 @@ contract:
     required_mae: 8.50
     stretch_mae: 8.05               # 10% below baseline E
     shuffled_target_min_ratio: 0.95 # shuffled-target MAE must be >= 0.95 x global-median MAE
+
+  # Paths of the clean stage (python -m showtime.clean_data).
+  paths:
+    raw: data/raw/cinema_tickets.parquet
+    clean: data/processed/cinema_clean.parquet
+    cleaning_report: reports/cleaning_report.json
+    data_issues: reports/data_issues.json
+
+  # Checks run on the cleaned frame (showtime.validate). show_time bounds come from api.planned_shows.
+  validation:
+    date_min: "2018-02-21"
+    date_max: "2018-11-04"
+
+  # Thresholds of the seven data-problem checks (showtime.data_checks), run on the RAW frame.
+  data_checks:
+    # leaking_column: an identity "holds" when this share of rows agrees within the tolerance.
+    leak_min_share: 0.95
+    leak_rel_tol: 0.01
+    leak_abs_tol: 0.01
+    # unit_mixup: a cinema is off by a clean factor when |log ratio| is within `unit_factor_tolerance`
+    # (relative, on the log scale) of log(factor), the ratio is at least `unit_min_ratio`, and the
+    # cinema is a clear robust outlier (|robust z| >= unit_min_robust_z).
+    unit_factors: [10, 12, 60, 100, 1000]
+    unit_factor_tolerance: 0.10
+    unit_min_ratio: 5.0
+    unit_min_robust_z: 5.0
+    unit_min_occu_for_seats: 5.0     # seats per show = round(capacity / show_time) on rows with occu_perc >= this
+    # sentinel_value: candidate impossible numbers; a column/value pair needs >= min_count rows.
+    sentinel_candidates: [-2, -1, -999, 999, 9999, -9999, 99999]
+    sentinel_min_count: 50
+    sentinel_skip_columns: [ticket_use]   # negatives here are returns (reported separately)
+    # stuck_sensor: cinema-day level run of identical values for >= this many consecutive days.
+    stuck_min_run: 14
+    stuck_columns: [occu_perc]
+    stuck_benign_columns: [ticket_price]  # fixed-price runs are real pricing (reported, not an issue)
+    # target_typos: present only if the sorted target values above this quantile show a gap >= target_gap_points.
+    target_tail_quantile: 0.999
+    target_gap_points: 20.0
+    target_max_pct: 100.0
+    # spelling_variants: text columns that are not categories.
+    ignore_text_columns: [date]

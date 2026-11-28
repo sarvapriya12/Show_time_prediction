@@ -1,0 +1,43 @@
+{
+  "rows_raw": 142524,
+  "steps": {
+    "drop_exact_duplicates": {
+      "removed": 106,
+      "rows_after": 142418
+    },
+    "drop_missing_target": {
+      "removed": 123,
+      "rows_after": 142295
+    },
+    "drop_zero_target_with_sentinel_capacity": {
+      "removed": 54,
+      "rows_after": 142241
+    },
+    "clip_target": {
+      "removed": 0,
+      "rows_after": 142241
+    },
+    "rebuild_date_drop_columns": {
+      "removed": 0,
+      "rows_after": 142241,
+      "dropped_columns": [
+        "month",
+        "quarter",
+        "day"
+      ]
+    }
+  },
+  "target_clipped": {
+    "rows": 164,
+    "below_lo": 0,
+    "above_hi": 164,
+    "clip": [
+      0,
+      100
+    ]
+  },
+  "negative_ticket_use_kept": 61,
+  "rows_final": 142241,
+  "rows_removed_total": 283,
+  "validation_failures": []
+}
