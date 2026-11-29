@@ -48,17 +48,6 @@ percentage points). The API returns the same number as `prediction` and `occupan
 The v1 champion is effectively lag persistence. The learned models did not beat it in cross-validation
 (see MODEL_CARD.md). Read MODEL_CARD.md before quoting any number.
 
-## v3 candidate (not the champion)
-
-v3 adds richer history and film-lifecycle features, a cold-start prior, a busy-show hit classifier, decision metrics and
-conformal intervals. It was built under a pre-registered protocol ([V3_PROTOCOL.md](V3_PROTOCOL.md)). Its rolling-CV gate passed
-all four clauses (mean CV MAE 7.2304 vs 7.9225 for v1). The holdout second look is much weaker: overall MAE 8.6908 vs 8.9478, a
-bootstrap interval for the relative gain (2.9% lower MAE) of [-0.0111, 0.0715] that includes zero, busy shows (actual 60-100%) worse (30.29 vs 24.11),
-cold_film worse (12.94 vs 11.76), and the 80% and 90% intervals under-cover (74.1% and 84.8%). **The group deliberately did not
-promote v3; this deviates from the protocol's literal 'promote' verdict.** v3 is registered as MLflow version 3 (tag `stage=v3`)
-as a candidate. `@champion` stays on version 1, and the v1 vs v2 decision logic is unchanged. The API still serves v1 only.
-Details, tables and reproduce steps: [V3_REPORT.md](V3_REPORT.md).
-
 ## Architecture
 
 ```
@@ -96,18 +85,17 @@ Details, tables and reproduce steps: [V3_REPORT.md](V3_REPORT.md).
 | Path | What it is |
 |---|---|
 | `README.md`, `MODEL_CARD.md`, `DATA_CARD.md`, `VIVA_NOTES.md` | Documentation (this file, model card, data card, viva prep) |
-| `V3_PROTOCOL.md`, `V3_REPORT.md` | v3 pre-registered protocol (rules, promotion gate) and the v3 candidate report |
-| `params.yaml` | All settings: paths, MLflow, ingest, the `contract:` block (cutoff, splits, gate, API bounds), `train:` search space, the `v3:` constants and `v3_train:` block (v3 search, hit classifier, decision, conformal, gate) |
-| `dvc.yaml` | DVC stages `clean`, `features`, `train`, `monitor`, and the v3 stages `features_v3`, `train_v3` |
+| `params.yaml` | All settings: paths, MLflow, ingest, the `contract:` block (cutoff, splits, gate, API bounds), `train:` search space |
+| `dvc.yaml` | DVC stages `clean`, `features`, `train`, `monitor` |
 | `data/raw/cinema_tickets.parquet.dvc` | Pointer (md5) for the raw parquet; the parquet itself is not committed |
 | `data/processed/` | Cleaned and feature parquet files (not committed, rebuilt by the stages) |
 | `src/showtime/` | Library code, see the module table below |
 | `app/main.py`, `app/log_config.json` | FastAPI service and JSON logging config for uvicorn |
-| `models/` | `model.joblib` (champion, portable), `history_snapshot.parquet` and `snapshot_meta.json` (history for the API), `model_v3.joblib` (v3 candidate, not served; see V3_REPORT.md) |
+| `models/` | `model.joblib` (champion, portable), `history_snapshot.parquet` and `snapshot_meta.json` (history for the API) |
 | `mlflow.db` | MLflow SQLite tracking and registry store (committed) |
 | `mlartifacts/` | MLflow artifact root on the author's machine (local only, not committed) |
 | `predictions/holdout_predictions.csv` | Holdout predictions, 22,125 rows, columns `record_id`, `prediction` |
-| `reports/` | `cleaning_report.json`, `data_issues.json`, `features_report.json`, `evaluation.json`, `model_selection.json`, `monitoring.json`, `findings.yaml`, `eda/` (profile and 4 PNG plots), and the v3 candidate files `v3_cv.json`, `v3_gate.json`, `v3_decision_metrics.json`, `v3_holdout.json`, `v3_holdout_scored.json` (holdout marker), `v3_optuna_trials.json`, `features_v3_report.json` |
+| `reports/` | `cleaning_report.json`, `data_issues.json`, `features_report.json`, `evaluation.json`, `model_selection.json`, `monitoring.json`, `findings.yaml`, `eda/` (profile and 4 PNG plots) |
 | `tests/` | pytest suite, one `test_<module>.py` per area (API, baselines, cleaning, features, monitoring, tracking, real artifacts and more); `synth.py` holds synthetic helpers |
 | `Dockerfile`, `.dockerignore` | Container build (models and src are copied, data/reports/tests are not) |
 | `k8s/deployment.yaml`, `k8s/service.yaml` | Kubernetes manifests |
@@ -141,12 +129,6 @@ Details, tables and reproduce steps: [V3_REPORT.md](V3_REPORT.md).
 | `report.py` | Writes `reports/findings.yaml` |
 | `eda.py` | Exploratory profile and plots (`reports/eda/`) |
 | `logging_utils.py` | One JSON log line per event, to stdout |
-| `features_v3.py` | v3 point-in-time features: richer history (G1), film lifecycle (G2), cold-start prior (G4) |
-| `make_features_v3.py` | DVC stage `features_v3` (writes `data/processed/features_v3.parquet`) |
-| `v3_models.py` | v3 anchored residual regressor, hit classifier and the `V3Model` bundle |
-| `conformal.py` | Mondrian split conformal intervals (`hist_segment` x predicted-level tercile) |
-| `decision_metrics.py` | Busy AUC, precision and recall at top 10%, empty-hall recall, Spearman, calibration |
-| `train_v3.py` | DVC stage `train_v3`: v3 CV, Optuna, hit classifier, gate, and the one-time holdout scoring |
 
 ## The seven data problems (from reports/findings.yaml and reports/data_issues.json)
 
@@ -178,8 +160,6 @@ python -m showtime.make_features       # DVC stage features
 python -m showtime.train --reset       # DVC stage train: CV, selection, holdout, MLflow v1
 python -m showtime.monitor             # DVC stage monitor: PSI, v2 challenger, findings
 python -m showtime.snapshot            # history snapshot for the API
-python -m showtime.make_features_v3    # v3 candidate: features (DVC stage features_v3), needs make_features first
-python -m showtime.train_v3            # v3 candidate: CV, gate, decision metrics; holdout scored at most once (see V3_REPORT.md)
 pytest                                 # test suite (also run in CI)
 ```
 
@@ -239,7 +219,6 @@ liveness probes on `/health`, resources 100m/256Mi requested and 500m/1Gi limit.
 - Tracking store: `sqlite:///mlflow.db` (committed). Experiment `mp307-cinema-occupancy`.
 - Registered model `mp307-occupancy-model`: version 1 (run `d400bd0d4a41493cace3a6fe3aa00b15`, the champion)
   and version 2 (run `e7d1964487924827ae4f0a176faeca88`, the v2 challenger, not promoted).
-- Version 3 (tag `stage=v3`): the v3 candidate, not promoted, no alias. See V3_REPORT.md.
 - Alias `champion` points to version 1.
 - Every run logs `data_sha256`. Metric names start with `mae_`.
 - Artifact files are local only (`mlartifacts/`). The portable model is `models/model.joblib`, which the API loads.
@@ -273,4 +252,4 @@ the country or the currency; the data is not the Dehradun data from the MP307 br
 | Ops and monitoring (P8-P10) | drift (PSI), v2 challenger, holdout predictions, documentation | [assign] |
 
 Documents: `README.md` (this file), `MODEL_CARD.md` (model, gate and decision), `DATA_CARD.md` (data),
-`VIVA_NOTES.md` (talking points per role), `V3_PROTOCOL.md` and `V3_REPORT.md` (the v3 candidate, not the champion).
+`VIVA_NOTES.md` (talking points per role).

@@ -34,21 +34,3 @@ def with_split(df: pd.DataFrame, params: dict) -> pd.DataFrame:
     out = df.copy()
     out.insert(2, "split", assign_split(out, params).to_numpy())
     return out
-
-
-def make_v3_frame(n=1500, seed=0, start="2018-02-21", end="2018-11-04") -> pd.DataFrame:
-    """Rows with all FEATURE_COLUMNS_V3 (G0 + G1 + G2 + G4), a split column and the target; shaped like features_v3.parquet."""
-    from showtime.config import load_params
-    from showtime.features_v3 import COUNT_COLUMNS, NEW_COLUMNS
-
-    df = make_feature_frame(n, seed=seed, start=start, end=end)
-    rng = np.random.default_rng(seed + 1000)
-    for c in NEW_COLUMNS:
-        df[c] = rng.uniform(0, 50, n)
-        if c in COUNT_COLUMNS:
-            df[c] = rng.integers(0, 6, n).astype(float)
-        elif rng.random() < 0.5:
-            df.loc[rng.random(n) < 0.2, c] = np.nan
-    chain = df["pair_last"].fillna(df["cin_day_last"]).fillna(df["cin_occ_28d"]).fillna(15.0)
-    df["hier_prior"] = np.clip(chain + rng.normal(0, 2, n), 0, 100)
-    return with_split(df, load_params())

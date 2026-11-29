@@ -86,7 +86,7 @@ def test_register_rejects_unknown_stage(params, mlroot):
     tracking.setup_mlflow(params, reset=True, root=mlroot)
     run_id, _ = _log_model_run(params)
     with pytest.raises(ValueError):
-        tracking.register(run_id, params, "v9")
+        tracking.register(run_id, params, "v3")
 
 
 def test_every_run_including_nested_logs_data_sha256(params, mlroot):
