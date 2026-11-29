@@ -102,6 +102,8 @@ The v1 champion is effectively lag persistence. The learned models did not beat 
 | `.github/workflows/ci.yml` | CI: `pytest -q`, then docker build and a container smoke test |
 | `requirements.txt`, `requirements-dev.txt` | Pinned runtime and dev dependencies |
 | `pytest.ini`, `.gitignore`, `.dvcignore`, `.dvc/` | Test, ignore and DVC configuration |
+| `owner_app/` | Optional interactive demo for a cinema owner (Streamlit): simulate a hall, replay a real cinema, score the model on a random dataset. Reads this project, changes nothing, is not in the Docker image and not run by CI. See `owner_app/README.md` and the section "Owner app" below |
+| `proofs/` | Local evidence pack (hashes, results, registry copy, CI links); not committed. Index in `proofs/README.md` |
 
 `src/showtime/` modules (one line each):
 
@@ -213,6 +215,29 @@ kubectl get service mp307-svc         # ClusterIP, port 80 -> container port 800
 
 Deployment names: image `mp307-api:1.0`, Deployment `mp307-api`, Service `mp307-svc`, readiness and
 liveness probes on `/health`, resources 100m/256Mi requested and 500m/1Gi limit.
+
+## Owner app (optional demo)
+
+`owner_app/` is a Streamlit app that shows the model from a cinema owner's side. It uses the same `src/showtime/` code, `models/` and
+`params.yaml` as the API (read only) and is separate from the graded pipeline: it is not in the Docker image and CI does not run it.
+
+| Tab | What it shows |
+|---|---|
+| Simulate my hall | An invented hall and film; the forecast for the days you pick; with "reveal", the invented truth and the scores |
+| A real hall from the data | A real cinema from the 2018 data: forecast, backtest on a past range, or the whole holdout (reproduces MAE 8.9478) |
+| Random dataset lab | A random dataset with the real columns, from seven controls; the model scored on it |
+| About and how to read | A plain-language reading guide |
+
+Every tab ends in the same results view: accuracy, precision, recall and F1 on bands and on busy / empty, MAE, R2, bias, Sure / Unsure / Wrong
+(a verdict on the size of the miss, not a confidence score), the worst misses, charts, a CSV, and latency. Run it (Windows, from the repo root):
+
+```
+.venv\Scripts\python -m pip install -r owner_app\requirements-app.txt     # once: Streamlit
+owner_app\run_owner_app.bat                                                # opens http://localhost:8501
+cd owner_app && ..\.venv\Scripts\python -m pytest -q                       # its own 124 tests, about 2 minutes
+```
+
+Full description, definitions and limits: `owner_app/README.md`.
 
 ## MLflow
 

@@ -20,8 +20,10 @@ mlruns
 reports
 predictions
 
-# deployment and docs (not needed inside the image)
+# deployment, docs, the owner app and the local evidence pack (not needed inside the image)
 k8s
+owner_app
+proofs
 notes
 *.md
 Dockerfile
