@@ -1,27 +1,8 @@
 # Cinema show occupancy forecast (MP307, real OpenML data)
 
-**Group:** G115 | **Problem:** MP307, Cinema Show Occupancy (Dehradun)
-**Course:** SCSE3040 MLOps mini project | **Faculty:** Dr. Pulkit Dwivedi | **Batch:** 41
-**Client:** Dehradun Single-Screen Owners' Forum
+## Problem and what is predicted
 
-| Enrolment no. | Member | Role (see Team and roles) |
-|---|---|---|
-| S24CSEU0291 | Rishu Kumar | [assign] |
-| S24CSEU0345 | Riya Suwalka | [assign] |
-| S24CSEU0264 | Manthan | [assign] |
-| S24CSEU0763 | Harsh Agrawal | [assign] |
-
-**Data approval:** the project uses the real OpenML 43388 Cinema-Tickets dataset instead of the synthetic
-MP307 files, with faculty approval: `[TO BE FILLED BY THE GROUP: faculty approval reference/date]`.
-The original synthetic-data version of this project is kept at git tag `mp307-synthetic`.
-
-## Business problem and what is predicted
-
-Single-screen owners fix show timings about a week ahead. For each film, cinema and day, the forecast
-should say how full the seats will be, so that owners can plan shows and staffing in advance. The model
-predicts **occupancy in percent** (`occu_perc`, tickets sold as a share of seats offered) for a row dated
-D, using only information available at cutoff D-7. The metric is **MAE** (mean absolute error, in
-percentage points). The API returns the same number as `prediction` and `occupancy_pct`.
+Single-screen owners fix show timings about a week ahead. For each film, cinema and day, the forecast should say how full the seats will be, so that owners can plan shows and staffing in advance. The model predicts **occupancy in percent** (`occu_perc`, tickets sold as a share of seats offered) for a row dated D, using only information available at cutoff D-7. The metric is **MAE** (mean absolute error, in percentage points). The API returns the same number as `prediction` and `occupancy_pct`.
 
 ## RESULTS
 
@@ -45,8 +26,7 @@ percentage points). The API returns the same number as `prediction` and `occupan
 +----------------------------------------------------------------------------------------------+
 ```
 
-The v1 champion is effectively lag persistence. The learned models did not beat it in cross-validation
-(see MODEL_CARD.md). Read MODEL_CARD.md before quoting any number.
+The v1 champion is effectively lag persistence. The learned models did not beat it in cross-validation (see MODEL_CARD.md). Read MODEL_CARD.md before quoting any number.
 
 ## Architecture
 
@@ -83,7 +63,7 @@ The v1 champion is effectively lag persistence. The learned models did not beat 
 ## Repository layout
 
 | Path | What it is |
-|---|---|
+| --- | --- |
 | `README.md`, `MODEL_CARD.md`, `DATA_CARD.md`, `VIVA_NOTES.md` | Documentation (this file, model card, data card, viva prep) |
 | `params.yaml` | All settings: paths, MLflow, ingest, the `contract:` block (cutoff, splits, gate, API bounds), `train:` search space |
 | `dvc.yaml` | DVC stages `clean`, `features`, `train`, `monitor` |
@@ -102,24 +82,22 @@ The v1 champion is effectively lag persistence. The learned models did not beat 
 | `.github/workflows/ci.yml` | CI: `pytest -q`, then docker build and a container smoke test |
 | `requirements.txt`, `requirements-dev.txt` | Pinned runtime and dev dependencies |
 | `pytest.ini`, `.gitignore`, `.dvcignore`, `.dvc/` | Test, ignore and DVC configuration |
-| `owner_app/` | Optional interactive demo for a cinema owner (Streamlit): simulate a hall, replay a real cinema, score the model on a random dataset. Reads this project, changes nothing, is not in the Docker image and not run by CI. See `owner_app/README.md` and the section "Owner app" below |
-| `proofs/` | Local evidence pack (hashes, results, registry copy, CI links); not committed. Index in `proofs/README.md` |
 
 `src/showtime/` modules (one line each):
 
 | Module | Purpose |
-|---|---|
+| --- | --- |
 | `ingest.py` | Download OpenML 43388, check md5, write the canonical parquet |
 | `config.py` | Load `params.yaml`, path helpers, `sha256_of` |
 | `cleaning.py` | Cleaning steps in contract order, leak-column list, `record_id` |
 | `validate.py` | Post-cleaning validation (key unique, show_time 1..60, target 0..100) |
 | `data_checks.py` | The seven data-problem checks on the raw frame |
-| `clean_data.py` | DVC stage `clean` (raw -> cleaned parquet and cleaning report) |
+| `clean_data.py` | DVC stage `clean` (raw -&gt; cleaned parquet and cleaning report) |
 | `groups.py` | `cinema_size_band` tertiles of the per-cinema seats-per-show estimate |
 | `splits.py` | Split A by date, v2 later-fit check (70/30 by rows) |
 | `features.py` | Point-in-time `build_features` (17 features, cutoff D-7), reference version, `assert_no_leak` |
 | `make_features.py` | DVC stage `features` |
-| `baselines.py` | Global, cinema, film, pair_last->cinema median and baseline E |
+| `baselines.py` | Global, cinema, film, pair_last-&gt;cinema median and baseline E |
 | `estimators.py` | sklearn-compatible LightGBM, HistGB, Ridge, LagBaselineRegressor, ResidualRegressor, clipping |
 | `tune.py` | Rolling-origin CV (3 folds, embargo) and the Optuna search for LightGBM |
 | `evaluate.py` | MAE tables by segment, date-block bootstrap, permutation importance, gate verdict |
@@ -134,14 +112,14 @@ The v1 champion is effectively lag persistence. The learned models did not beat 
 
 ## The seven data problems (from reports/findings.yaml and reports/data_issues.json)
 
-| # | Problem | Found? | Evidence and handling |
-|---|---|---|---|
+| \# | Problem | Found? | Evidence and handling |
+| --- | --- | --- | --- |
 | 1 | Leaking columns | Yes | `capacity` (equals `tickets_sold*100/occu_perc`) and `ticket_price` (post-event). Also `tickets_sold`, `tickets_out`, `ticket_use`, `total_sales`. Never model inputs; only lagged per-cinema aggregates may use them |
 | 2 | Unit mix-up | No | No cinema is a clean factor off the others |
 | 3 | Sentinel value | Yes | `capacity = -2`, 54 rows (53 are cinema 557). Dropped with `occu_perc == 0` |
 | 4 | Duplicate rows | Yes | 106 exact duplicate copies; first kept |
 | 5 | Stuck sensor | Yes | Cinema 557, occupancy 0 from 2018-09-29 to 2018-10-13 (15 days). Fixed-price runs in `ticket_price` are real pricing, not faults |
-| 6 | Target typos | No | 164 rows above 100 form a continuous tail (max 147.5, 88% <= 110): genuine over-sales. Target is clipped to [0, 100] and flagged `target_clipped` |
+| 6 | Target typos | No | 164 rows above 100 form a continuous tail (max 147.5, 88% &lt;= 110): genuine over-sales. Target is clipped to \[0, 100\] and flagged `target_clipped` |
 | 7 | Spelling variants | No | No text column was checked (`date` is ignored by design) |
 
 ## How to reproduce
@@ -165,12 +143,7 @@ python -m showtime.snapshot            # history snapshot for the API
 pytest                                 # test suite (also run in CI)
 ```
 
-DVC: `dvc repro` runs the four stages in order. The raw parquet is pinned by
-`data/raw/cinema_tickets.parquet.dvc` (md5 `a3af02f2d606a695ba0773f5f9e487f8`), but `.dvc/config`
-has **no remote**, so `dvc pull` cannot fetch it; re-create it with `python -m showtime.ingest`.
-Run `dvc add data/raw/cinema_tickets.parquet` only if the raw file is intentionally changed.
-The `data_sha256` logged in every MLflow run is the SHA-256 of the raw parquet
-(`5774a749e9130bfa58a22c6cf0f6acfcbeabcd18ec42ba41a63aa2ede7f71abb`).
+DVC: `dvc repro` runs the four stages in order. The raw parquet is pinned by `data/raw/cinema_tickets.parquet.dvc` (md5 `a3af02f2d606a695ba0773f5f9e487f8`), but `.dvc/config`has **no remote**, so `dvc pull` cannot fetch it; re-create it with `python -m showtime.ingest`. Run `dvc add data/raw/cinema_tickets.parquet` only if the raw file is intentionally changed. The `data_sha256` logged in every MLflow run is the SHA-256 of the raw parquet (`5774a749e9130bfa58a22c6cf0f6acfcbeabcd18ec42ba41a63aa2ede7f71abb`).
 
 ## Run the API
 
@@ -187,15 +160,13 @@ curl -s -X POST http://localhost:8000/predict -H 'Content-Type: application/json
 Request body (`extra="forbid"`, so any other field is rejected):
 
 | Field | Type | Rule (out of range or wrong type gives 422) |
-|---|---|---|
+| --- | --- | --- |
 | `cinema_code` | int | 1 to 10000 |
 | `film_code` | int or null | 1 to 10000; `null` or unknown = cold-start film |
 | `date` | date | from 2018-03-01 to snapshot_asof + 28 days (2018-11-04 + 28 = 2018-12-02) |
 | `planned_shows` | int | 1 to 60 (number of showings that day) |
 
-Response: `prediction` and `occupancy_pct` (same value, clipped to [0, 100]), `cold_start`
-(true when `hist_segment` is `cold_film`), `hist_segment`, `model_file`, `snapshot_asof`.
-`/health` returns 200 `{"status":"ok",...}` only when the model and the snapshot are loaded; otherwise 503.
+Response: `prediction` and `occupancy_pct` (same value, clipped to \[0, 100\]), `cold_start`(true when `hist_segment` is `cold_film`), `hist_segment`, `model_file`, `snapshot_asof`. `/health` returns 200 `{"status":"ok",...}` only when the model and the snapshot are loaded; otherwise 503.
 
 Docker:
 
@@ -213,49 +184,20 @@ kubectl get deployment mp307-api      # 3 replicas
 kubectl get service mp307-svc         # ClusterIP, port 80 -> container port 8000
 ```
 
-Deployment names: image `mp307-api:1.0`, Deployment `mp307-api`, Service `mp307-svc`, readiness and
-liveness probes on `/health`, resources 100m/256Mi requested and 500m/1Gi limit.
-
-## Owner app (optional demo)
-
-`owner_app/` is a Streamlit app that shows the model from a cinema owner's side. It uses the same `src/showtime/` code, `models/` and
-`params.yaml` as the API (read only) and is separate from the graded pipeline: it is not in the Docker image and CI does not run it.
-
-| Tab | What it shows |
-|---|---|
-| Simulate my hall | An invented hall and film; the forecast for the days you pick; with "reveal", the invented truth and the scores |
-| A real hall from the data | A real cinema from the 2018 data: forecast, backtest on a past range, or the whole holdout (reproduces MAE 8.9478) |
-| Random dataset lab | A random dataset with the real columns, from seven controls; the model scored on it |
-| About and how to read | A plain-language reading guide |
-
-Every tab ends in the same results view: accuracy, precision, recall and F1 on bands and on busy / empty, MAE, R2, bias, Sure / Unsure / Wrong
-(a verdict on the size of the miss, not a confidence score), the worst misses, charts, a CSV, and latency. Run it (Windows, from the repo root):
-
-```
-.venv\Scripts\python -m pip install -r owner_app\requirements-app.txt     # once: Streamlit
-owner_app\run_owner_app.bat                                                # opens http://localhost:8501
-cd owner_app && ..\.venv\Scripts\python -m pytest -q                       # its own 124 tests, about 2 minutes
-```
-
-Full description, definitions and limits: `owner_app/README.md`.
+Deployment names: image `mp307-api:1.0`, Deployment `mp307-api`, Service `mp307-svc`, readiness and liveness probes on `/health`, resources 100m/256Mi requested and 500m/1Gi limit.
 
 ## MLflow
 
 - Tracking store: `sqlite:///mlflow.db` (committed). Experiment `mp307-cinema-occupancy`.
-- Registered model `mp307-occupancy-model`: version 1 (run `d400bd0d4a41493cace3a6fe3aa00b15`, the champion)
-  and version 2 (run `e7d1964487924827ae4f0a176faeca88`, the v2 challenger, not promoted).
+- Registered model `mp307-occupancy-model`: version 1 (run `d400bd0d4a41493cace3a6fe3aa00b15`, the champion) and version 2 (run `e7d1964487924827ae4f0a176faeca88`, the v2 challenger, not promoted).
 - Alias `champion` points to version 1.
 - Every run logs `data_sha256`. Metric names start with `mae_`.
-- Artifact files are local only (`mlartifacts/`). The portable model is `models/model.joblib`, which the API loads.
-  Loading it needs `src/` on the path (`PYTHONPATH=src`), because it refers to `showtime.estimators`.
+- Artifact files are local only (`mlartifacts/`). The portable model is `models/model.joblib`, which the API loads. Loading it needs `src/` on the path (`PYTHONPATH=src`), because it refers to `showtime.estimators`.
 - View runs: `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 
 ## Licence and attribution
 
-The data is OpenML dataset 43388 "Cinema-Tickets", licensed **CC BY-NC-SA 4.0**. Attribution is required
-(OpenML dataset 43388). Non-commercial use only. Derived data must be shared under the same licence.
-Any commercial deployment needs a different licence or a different dataset. The source does not state
-the country or the currency; the data is not the Dehradun data from the MP307 brief.
+The data is OpenML dataset 43388 "Cinema-Tickets", licensed **CC BY-NC-SA 4.0**. Attribution is required (OpenML dataset 43388). Non-commercial use only. Derived data must be shared under the same licence. Any commercial deployment needs a different licence or a different dataset. The source does not state the country or the currency; the data is not the Dehradun data from the MP307 brief.
 
 ## Known limitations
 
@@ -270,11 +212,10 @@ the country or the currency; the data is not the Dehradun data from the MP307 br
 ## Team and roles
 
 | Stage | Owns | Members |
-|---|---|---|
-| Data (P1-P3) | ingest, cleaning, validation and the seven data checks | [assign] |
-| Modelling (P4-P5) | features, time splits, baselines, models, CV, MLflow registry | [assign] |
-| Service (P6-P7) | API, snapshot, Dockerfile, CI, Kubernetes manifests | [assign] |
-| Ops and monitoring (P8-P10) | drift (PSI), v2 challenger, holdout predictions, documentation | [assign] |
+| --- | --- | --- |
+| Data (P1-P3) | ingest, cleaning, validation and the seven data checks | \[assign\] |
+| Modelling (P4-P5) | features, time splits, baselines, models, CV, MLflow registry | \[assign\] |
+| Service (P6-P7) | API, snapshot, Dockerfile, CI, Kubernetes manifests | \[assign\] |
+| Ops and monitoring (P8-P10) | drift (PSI), v2 challenger, holdout predictions, documentation | \[assign\] |
 
-Documents: `README.md` (this file), `MODEL_CARD.md` (model, gate and decision), `DATA_CARD.md` (data),
-`VIVA_NOTES.md` (talking points per role).
+Documents: `README.md` (this file), `MODEL_CARD.md` (model, gate and decision), `DATA_CARD.md` (data), `VIVA_NOTES.md` (talking points per role).

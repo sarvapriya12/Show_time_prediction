@@ -8,3 +8,8 @@ mlruns/
 .dvc/tmp/
 *.egg-info/
 .env
+
+.venv/
+__pycache__/
+.env
+*.pyc

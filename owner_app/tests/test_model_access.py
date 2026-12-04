@@ -163,7 +163,8 @@ def _repo_files():
 
 
 def _git_status():
-    return subprocess.run(["git", "-C", str(REPO), "status", "--short"], capture_output=True, text=True, check=True).stdout
+    r = subprocess.run(["git", "-C", str(REPO), "status", "--short"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""          # not a git repository (or no git): nothing to compare
 
 
 def test_loading_v2_does_not_touch_the_repo():
